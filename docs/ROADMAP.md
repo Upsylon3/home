@@ -121,10 +121,11 @@ not authorize changing a real installation or storing real secrets in Vault.
    unsupported or over-budget sources keep the fallback. No server decoder or
    persistent poster store is introduced. Cross-browser/codec coverage beyond the
    recorded WebM fixture remains an explicit validation limit.
-5. **Sync constraint diagnostics.** Identify which scheduling requirements are
-   unmet when Android exposes reliable evidence. The app already shows live
-   work and keeps a durable timeline of manual and automatic runs.
-   [Validation](VALIDATION.md#homesync-backup-run-history)
+5. ~~**Sync constraint diagnostics.** Name the unmet network, charging and
+   battery requirements of queued work, and report Android's stop reasons.~~
+   [Validation](VALIDATION.md#homesync-constraint-diagnostics). Android does not
+   expose Doze or standby-bucket deferral as a per-job reason, so that
+   remains a generic explanation.
 6. ~~**Sync changed-file detection.** Recheck a file after an in-place edit and
    skip confirmed unchanged content while preserving WorkManager constraints
    and whole-file retry.~~ [Validation](VALIDATION.md#homesync-edited-backups)

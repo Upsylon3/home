@@ -8,7 +8,9 @@ data class BackupFeedback(val id: String, val kind: String, val status: String, 
 fun backupFeedback(
     id: String, kind: String, state: WorkInfo.State, attempt: Int,
     phase: String? = null, total: Int = 0, uploaded: Int = 0,
-    matched: Int = 0, failed: Int = 0, reason: String? = null
+    matched: Int = 0, failed: Int = 0, reason: String? = null,
+    required: RequiredConstraints? = null, device: DeviceConditions? = null,
+    stopReason: Int = WorkInfo.STOP_REASON_NOT_STOPPED, nextRunAtMs: Long? = null
 ): BackupFeedback {
     val counts = "$uploaded uploaded · $matched already on server · $failed need retry · $total discovered"
     val status = when (state) {
@@ -26,8 +28,7 @@ fun backupFeedback(
         WorkInfo.State.CANCELLED -> "Cancelled"
     }
     val detail = when (state) {
-        WorkInfo.State.ENQUEUED -> "Waiting for Android scheduling, network and battery/charging requirements." +
-            if (attempt > 0) " Retry attempt $attempt; successful files stay backed up." else ""
+        WorkInfo.State.ENQUEUED -> waitingDetail(kind, attempt, required, device, stopReason, nextRunAtMs)
         WorkInfo.State.BLOCKED -> "Android has not started this work."
         WorkInfo.State.FAILED -> when (reason) {
             "media-permission-required" -> "Review media access before trying again."

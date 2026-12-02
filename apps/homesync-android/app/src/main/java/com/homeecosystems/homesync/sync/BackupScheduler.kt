@@ -74,12 +74,15 @@ object BackupScheduler {
 
     fun observeBackupWork(context: Context) = WorkManager.getInstance(context).let { manager ->
         combine(manager.getWorkInfosForUniqueWorkFlow(MANUAL_WORK_NAME),
-            manager.getWorkInfosForUniqueWorkFlow(BackupWorker.WORK_NAME)) { manual, automatic ->
+            manager.getWorkInfosForUniqueWorkFlow(BackupWorker.WORK_NAME),
+            DeviceConditionsMonitor.observe(context)) { manual, automatic, device ->
             (manual.map { "Manual" to it } + automatic.map { "Automatic" to it }).map { (kind, info) ->
                 val data = if (info.state.isFinished) info.outputData else info.progress
                 backupFeedback(info.id.toString(), kind, info.state, info.runAttemptCount,
                     data.getString("phase"), data.getInt("total", 0), data.getInt("uploaded", 0),
-                    data.getInt("matched", 0), data.getInt("failed", 0), data.getString("reason"))
+                    data.getInt("matched", 0), data.getInt("failed", 0), data.getString("reason"),
+                    info.constraints.let { RequiredConstraints(it.requiredNetworkType, it.requiresCharging(), it.requiresBatteryNotLow()) },
+                    device, info.stopReason, info.nextScheduleTimeMillis)
             }
         }
     }

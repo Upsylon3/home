@@ -8,6 +8,13 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
 ## [Unreleased]
 
 ### Added
+- Explain waiting HomeSync backup work on Android. While work is queued, the
+  Home screen compares the stored request's network, charging and battery
+  requirements with live device state, and names each one that is not met.
+  It also shows the stop reason WorkManager reports for the previous attempt,
+  a background-restriction or Battery Saver notice, and the earliest next
+  automatic window. When every requirement is met, the app says so and leaves
+  the start time to Android. Read-only; scheduling and constraints are unchanged.
 - Show the last 20 HomeSync backup runs on Android, scoped to the server and
   account. Manual and automatic outcomes remain available after restart, and
   retries update the run already in the timeline.

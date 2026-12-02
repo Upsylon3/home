@@ -3,6 +3,20 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## HomeSync constraint diagnostics
+
+Eight JVM tests in `ConstraintDiagnosticsTest` cover the following: unmet Wi-Fi,
+metered, offline, charging and battery-low requirements; requirements the stored
+request does not set; the generic fallback when there is no device evidence;
+background-restriction and Battery Saver notices; WorkManager stop reasons; the
+earliest periodic window; and a diagnostic that appears only while work is
+enqueued. [Android CI](https://github.com/Upsylon3/home/actions/runs/46962605749) passed `assembleDebug`, `testDebugUnitTest` and `assembleDebugAndroidTest`.
+The requirements come from `WorkInfo.constraints` and the device state from
+ConnectivityManager, BatteryManager, PowerManager and ActivityManager. No
+emulator or physical-phone run of this slice is claimed. Whether each live signal
+agrees with JobScheduler's own decision on real devices is still open. That
+includes vendor battery managers and Doze.
+
 ## HomeSync backup run history
 
 On 2026-11-18, a disposable x86_64 Android 14 emulator installed the app APK
@@ -125,8 +139,8 @@ No emulator/physical-device execution of this new feedback slice is claimed.
 This feedback slice was built while the available emulator was ADB-offline.
 [Room upgrade proof](#android-destination-ledger-migration) was later executed in
 a separate fixture. [Backup run history](#homesync-backup-run-history) now has
-its own runtime evidence. Precise constraint diagnostics and destination-bound
-jobs remain roadmap work.
+its own runtime evidence. [Constraint diagnostics](#homesync-constraint-diagnostics)
+have JVM/APK proof; destination-bound jobs remain roadmap work.
 
 ## Cloud folder uploads
 

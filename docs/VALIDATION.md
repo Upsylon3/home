@@ -34,6 +34,20 @@ pages, the gate fails at the first "Create one in HOME". The Notes and Monitor
 sign-in pages were inspected at 390px. No real Core/HOME fixture ran: the links
 are static, and the registration API is unchanged.
 
+## Android sign-in entry point
+
+On 2026-12-03 the Windows workstation had no JDK or Android SDK, so the debug
+APK, the instrumentation-test APK and the JVM unit tests were built and run only
+by the PR's Android CI job. The new `SignInGuidanceTest` covers HOME's sign-up
+address built from the typed server address (default `http://`, trimming,
+`https://`), refusal of blank or unusable addresses, and the message for each
+status a sign-in can meet: 401, 403, 429, 5xx, redirects and 404. The
+recorded API-34 emulator journeys now scroll to "Sign in" before tapping it, and
+`BackupJourneyTest` checks that "Create one in HOME" can be reached. They were not
+rerun: Android CI builds them but never starts an emulator. Still unvalidated:
+the button opening a real browser, the layout with large text or in landscape,
+and any physical phone.
+
 ## Missing notes and albums
 
 On 2026-12-03, Windows/Node 26 passed the HomeNotes frontend tests (28) and the

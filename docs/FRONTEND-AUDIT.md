@@ -153,7 +153,7 @@ which also covers the duplicated HOME and Cloud `Register.jsx`.
 | Cloud `/cloud/register` | — | Forwards to HOME's form |
 | Media, Notes, Tasks, Vault sign-in | Yes | "Create one in HOME" |
 | Monitor sign-in (administrators only) | Yes | "Open HOME" instead; a new account would not be an administrator |
-| HomeSync Android | Yes | No; left in roadmap §3, since it needs its own APK checks |
+| HomeSync Android | Yes | "Create one in HOME" opens HOME's form in the browser (#144) |
 
 *Fix:* `design/accountNavigation.js` now exports `homeUrl`, `homeAccountUrl` and
 `homeRegisterUrl` from one HOME base (`/` in production, the dev server on 5174,
@@ -163,7 +163,8 @@ route forwards to HOME with a link fallback. Owner setup codes, the auth APIs an
 existing sessions are unchanged. A signed-out 390px journey in the demo gate
 follows each link to HOME's "Create account" page, or to HOME's sign-in page from
 Monitor, and checks the Cloud forward. It fails on the old code at the first
-"Create one in HOME".
+"Create one in HOME". HomeSync on Android (#144) builds the same `register`
+address from the server address it signs in with and opens it in the browser.
 
 #### 7. Demo API fidelity (fixed)
 

@@ -56,13 +56,15 @@ class BackupJourneyTest {
         fun enter(label: String, value: String) = compose.onNode(hasSetTextAction() and hasText(label)).performTextReplacement(value)
 
         waitFor { compose.onAllNodesWithText("Server address").fetchSemanticsNodes().isNotEmpty() }
+        // The way to create an account stays reachable; opening it would leave the app.
+        compose.onNodeWithText("Create one in HOME").performScrollTo().assertIsDisplayed()
         enter("Server address", "127.0.0.1:18083")
         enter("Username", "emulator_owner")
         enter("Password", "wrong password")
-        compose.onNodeWithText("Sign in", ignoreCase = false).performClick()
+        compose.onNodeWithText("Sign in", ignoreCase = false).performScrollTo().performClick()
         waitFor { compose.onAllNodesWithText("That username or password wasn't right.").fetchSemanticsNodes().isNotEmpty() }
         enter("Password", "DisposableEmulator123!")
-        compose.onNodeWithText("Sign in").performClick()
+        compose.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor { compose.onAllNodesWithText("Back Up Now").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, status().getInt("files"))
         assertTrue(work(BackupWorker.WORK_NAME).isEmpty())

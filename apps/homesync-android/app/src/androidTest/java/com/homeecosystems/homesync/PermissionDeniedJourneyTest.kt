@@ -52,7 +52,7 @@ class PermissionDeniedJourneyTest {
         enter("Server address", "127.0.0.1:18083")
         enter("Username", if (settingsRecovery) "emulator_settings" else "emulator_denied")
         enter("Password", "DisposableEmulator123!")
-        compose.onNodeWithText("Sign in").performClick()
+        compose.onNodeWithText("Sign in").performScrollTo().performClick()
         // Network completion is external to Compose. Finish sign-in before
         // UI Automator starts waiting for a stable separate system window.
         waitFor { (context.applicationContext as HomeSyncApplication).sessionManager.isSignedIn() }

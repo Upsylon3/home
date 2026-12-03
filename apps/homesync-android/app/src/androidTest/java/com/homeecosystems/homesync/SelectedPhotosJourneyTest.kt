@@ -54,7 +54,7 @@ class SelectedPhotosJourneyTest {
             enter("Server address", "127.0.0.1:18083")
             enter("Username", "emulator_picker")
             enter("Password", "DisposableEmulator123!")
-            compose.onNodeWithText("Sign in").performClick()
+            compose.onNodeWithText("Sign in").performScrollTo().performClick()
             waitFor { (context.applicationContext as HomeSyncApplication).sessionManager.isSignedIn() }
             compose.waitForIdle()
             waitFor {

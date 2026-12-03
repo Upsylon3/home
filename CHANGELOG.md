@@ -80,6 +80,16 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- HomeSync's Android sign-in screen now asks for a HOME account and offers
+  "Create one in HOME", which opens HOME's sign-up page for the typed server
+  address in the browser, where the owner's setup code is handled. The address
+  field explains which address to use, and its example now has the gateway's
+  port 8080 instead of 8083. A failed sign-in now names the actual cause: a
+  disabled account, too many attempts, an address that redirects (such as
+  http:// in front of HTTPS) or isn't HOME, or a server error. Before, every
+  refusal blamed the password. A wrong or expired code points back to signing in
+  again. The screen scrolls when text is large. The auth APIs and stored
+  sessions are unchanged.
 - Every app's sign-in page now leads on to HOME. Media, Notes, Tasks, Vault and
   Cloud link to "Create one in HOME"; administrator-only Monitor links to HOME.
   HOME's form is now the only one, so it always handles the owner's setup code.

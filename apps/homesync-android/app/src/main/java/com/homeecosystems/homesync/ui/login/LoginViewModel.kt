@@ -55,19 +55,20 @@ class LoginViewModel(
                 val body = response.body()
 
                 when {
-                    !response.isSuccessful || body == null ->
-                        _uiState.update { it.copy(errorMessage = "That username or password wasn't right.") }
+                    !response.isSuccessful ->
+                        _uiState.update { it.copy(errorMessage = signInFailureMessage(response.code())) }
+                    body == null -> _uiState.update { it.copy(errorMessage = UNEXPECTED_RESPONSE) }
                     body.requires2fa == true && body.pendingToken != null ->
                         _uiState.update { it.copy(pendingToken = body.pendingToken) }
                     body.token != null -> {
                         sessionManager.saveSession(state.serverUrl.trim(), body.token, body.user?.id)
                         onSuccess()
                     }
-                    else -> _uiState.update { it.copy(errorMessage = "Unexpected response from the server.") }
+                    else -> _uiState.update { it.copy(errorMessage = UNEXPECTED_RESPONSE) }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(errorMessage = "Couldn't reach \"${state.serverUrl}\" — check the address and that HomeSync is running.")
+                    it.copy(errorMessage = "Couldn't reach \"${state.serverUrl}\". Check the address and that HOME is running.")
                 }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
@@ -92,7 +93,9 @@ class LoginViewModel(
                     sessionManager.saveSession(state.serverUrl.trim(), body.token, body.user?.id)
                     onSuccess()
                 } else {
-                    _uiState.update { it.copy(errorMessage = "That code didn't work — try again.") }
+                    _uiState.update {
+                        it.copy(errorMessage = if (response.isSuccessful) UNEXPECTED_RESPONSE else codeFailureMessage(response.code()))
+                    }
                 }
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = "Couldn't reach the server.") }
@@ -103,6 +106,23 @@ class LoginViewModel(
     }
 
     fun backToCredentials() = _uiState.update { it.copy(pendingToken = null, code = "", errorMessage = null) }
+
+    /**
+     * HOME's sign-up page for the typed address, or null after explaining
+     * what is missing. Leaves the saved session and every field untouched.
+     */
+    fun registerUrlOrExplain(): String? {
+        val url = homeRegisterUrl(_uiState.value.serverUrl)
+        if (url == null) {
+            _uiState.update {
+                it.copy(errorMessage = "Enter the address you open HOME with first, then choose Create one in HOME.")
+            }
+        }
+        return url
+    }
+
+    fun browserUnavailable(url: String) =
+        _uiState.update { it.copy(errorMessage = "No browser could open $url. Open it on any device to create an account.") }
 
     class Factory(private val apiClient: ApiClient, private val sessionManager: SessionManager) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

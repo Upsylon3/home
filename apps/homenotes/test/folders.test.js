@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { folderPath, subtreeIds, moveTargets, deleteConsequence, deletedNotice } from '../src/folders.js';
+import { folderPath, subtreeIds, moveTargets, folderOptions, childFolders, deleteConsequence, deletedNotice } from '../src/folders.js';
 
 const folders = [
   { id: 1, name: 'Work', parentId: null },
@@ -24,6 +24,20 @@ test('a folder cannot be offered a destination inside its own subtree', () => {
   assert.deepEqual(targets.map(t => t.id), [null, 4, 5]);
   assert.deepEqual(targets.map(t => t.label), ['Top level', 'archive', 'archive / Recipes']);
   assert.deepEqual(moveTargets(folders, 3).map(t => t.label), ['Top level', 'archive', 'archive / Recipes', 'Work', 'Work / Projects']);
+});
+
+test('folder choices use full paths, so same-named subfolders stay distinct', () => {
+  const twins = [...folders, { id: 6, name: 'Projects', parentId: 4 }];
+  assert.deepEqual(folderOptions(twins).map(t => t.label), ['archive', 'archive / Projects', 'archive / Recipes', 'Work', 'Work / Projects', 'Work / Projects / 2026']);
+  assert.deepEqual(folderOptions([]), []);
+});
+
+test('phones list the folders one level down, by name', () => {
+  assert.deepEqual(childFolders(folders, null).map(f => f.name), ['archive', 'Work']);
+  assert.deepEqual(childFolders(folders, undefined).map(f => f.id), [4, 1]);
+  assert.deepEqual(childFolders(folders, 1).map(f => f.name), ['Projects']);
+  assert.deepEqual(childFolders(folders, '2').map(f => f.name), ['2026']);
+  assert.deepEqual(childFolders(folders, 3), []);
 });
 
 test('delete messages state exactly what moves to Trash and what is deleted', () => {

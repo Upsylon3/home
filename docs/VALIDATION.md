@@ -17,8 +17,24 @@ moves, renames, deletes and checks Trash. It refuses a name clash and never offe
 a subfolder as a destination. It passed in the demo gate and against real
 Core/Cloud/Notes with disposable data (`apps/homenotes/test-support/save-browser.cjs`).
 It allows only the two expected 409 console entries. The desktop folder page,
-the Delete dialog and the 390px Move dialog were inspected by screenshot. Folders
-are still unreachable on phones (audit #12).
+the Delete dialog and the 390px Move dialog were inspected by screenshot. Phone
+access to folders followed in audit #12 (below).
+
+## Notes folders on phones
+
+On 2026-12-03, Windows/Node 26 passed the HomeNotes frontend tests (27, including
+new path-label and child-folder tests), the HomeNotes backend tests (31) and the
+demo API tests (8). The new Edge journey `verifyPhoneFolders`
+(`apps/homenotes/test-support/folders-journey.mjs`) runs at 390×844. It creates a
+top-level folder and a subfolder from the page, starts a note in the subfolder,
+checks that the editor shows "parent / child", finds the note again through the
+folder lists, goes back up to All Notes, and deletes the folder through the
+wrapped toolbar. It passed in the demo gate and against real Core/Cloud/Notes with
+disposable data (`apps/homenotes/test-support/save-browser.cjs`). It allows only
+the one expected 409 console entry. With the old Notes source, the demo gate fails
+at the first **New folder**. The 375px All Notes and folder pages and the 800px
+folder page, which still shows the sidebar, were inspected by screenshot. No
+physical phone was used.
 
 ## Phone sign-out
 

@@ -1163,3 +1163,113 @@ a:focus-visible {
 :root[data-retro="off"] .note-editor-textarea {
   background: none;
 }
+
+/* ---------- HomeNotes: folders on phones ----------
+   The sidebar (New note, New folder, the folder tree) is hidden below 760px,
+   so .phone-only blocks in All Notes and folder pages carry those actions.
+   They are display: none here and shown by the media query at the end of the
+   file, after every base rule, for the cascade reason given at the sidebar's
+   mobile override. */
+.phone-only {
+  display: none;
+}
+
+.phone-folder-up {
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.phone-folder-up:hover,
+.phone-folder-up:focus-visible {
+  color: var(--amber);
+}
+
+.phone-folders {
+  margin: 0 0 24px;
+}
+
+.phone-folders-actions,
+.phone-folders-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phone-folders-form {
+  margin-top: 10px;
+}
+
+.phone-folders .error-banner {
+  margin: 10px 0 0;
+}
+
+.phone-folders-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin: 20px 0 8px;
+}
+
+.phone-folders-empty {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin: 0;
+}
+
+.phone-folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.phone-folder-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: var(--border-width, 1px) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.phone-folder-link svg {
+  flex-shrink: 0;
+  color: var(--amber-dim);
+}
+
+.phone-folder-link .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-folder-link:hover,
+.phone-folder-link:focus-visible {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+@media (max-width: 760px) {
+  .phone-only {
+    display: block;
+  }
+
+  .phone-folder-up {
+    display: flex;
+    width: fit-content;
+  }
+}

@@ -51,7 +51,8 @@ misleading state or a large usability cost; **low** = polish.
 | 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Fixed ([#140](https://github.com/Upsylon3/home/pull/140)) |
 | 10 | high | Media, Notes, Tasks, Monitor, Vault, HOME | No way to sign out of this device on phones | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
 | 11 | medium | Vault | Signing in again in the same tab reused the previous account's vault envelope | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
-| 12 | medium | Notes | Folders cannot be listed, opened or created on phones | Open |
+| 12 | medium | Notes | Folders cannot be listed, opened or created on phones | Fixed ([#141](https://github.com/Upsylon3/home/pull/141)) |
+| 13 | high | Notes | Phones cannot start a blank note | Fixed ([#141](https://github.com/Upsylon3/home/pull/141)) |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -161,14 +162,34 @@ rename. The demo API now follows the same folder rules. The shared journey
 `apps/homenotes/test-support/folders-journey.mjs` runs in the demo gate and
 against real Core/Cloud/Notes.
 
-#### 12. Notes folders are unreachable on phones
+#### 12. Notes folders are unreachable on phones (fixed)
 
-Found while fixing #9. The folder list and **New folder** live only in the
-sidebar, which Notes hides below 760px. The phone bottom bar offers Templates,
-Notes, Favorites, Trash and Settings, so a phone user cannot open, create or
-manage a folder unless they already have a link. *Accept when:* phones can list,
-open and create folders, nested folders included, and the demo gate checks this
-at 390px.
+*Reproduce (before the fix):* found while fixing #9. The folder list and **New
+folder** live only in the sidebar, which Notes hides below 760px. The phone bottom
+bar offers Templates, Notes, Favorites, Trash and Settings, so a phone user cannot
+open, create or manage a folder unless they already have a link. *Accept when:*
+phones can list, open and create folders, nested folders included, and the demo
+gate checks this at 390px.
+
+*Fix:* below 760px, All Notes lists the top-level folders, and each folder page
+lists its subfolders, with **New folder** (**New subfolder** inside a folder)
+creating one at that level. A folder page also links back to its parent folder or
+All Notes, above its title. Rename, Move and Delete folder from #9 already sat in
+the page toolbar, which wraps at this width. Wider screens keep the sidebar and are
+unchanged. The note editor's folder list now shows full paths ("Work / Ideas"), so
+two subfolders with the same name can be told apart. The shared journey
+`verifyPhoneFolders` in `apps/homenotes/test-support/folders-journey.mjs` runs at
+390px in the demo gate and against real Core/Cloud/Notes. It fails on the old code
+at the first **New folder**.
+
+#### 13. Phones cannot start a blank note (fixed)
+
+Found while fixing #12. **New note** was also sidebar-only, so on a phone a note
+could only be started from a saved template, and All Notes' empty state said to use
+the sidebar. Below 760px, All Notes and folder pages now offer **New note**. On a
+folder page the note starts in that folder, as the API already allowed. The empty
+state now names **New note**. The #12 journey creates a note this way in a nested
+folder and checks the editor shows that folder.
 
 #### 10. No sign-out on phones (fixed)
 

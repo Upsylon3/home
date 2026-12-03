@@ -1,6 +1,7 @@
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import NoteListView from "../components/NoteListView.jsx";
 import FolderActions from "../components/FolderActions.jsx";
+import PhoneFolders, { PhoneFolderUp } from "../components/PhoneFolders.jsx";
 
 export default function FolderView() {
   const { folderId } = useParams();
@@ -41,6 +42,8 @@ export default function FolderView() {
       filterParams={{ folderId }}
       emptyMessage="No notes in this folder yet."
       actions={folder ? <FolderActions folder={folder} folders={folders} reloadFolders={reloadFolders} /> : null}
+      back={folder ? <PhoneFolderUp folders={folders} folder={folder} /> : null}
+      folderBar={folder ? <PhoneFolders key={folderId} folders={folders} folder={folder} reloadFolders={reloadFolders} /> : null}
     />
   );
 }

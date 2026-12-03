@@ -7,7 +7,7 @@ import { verifyBenchmark } from '../apps/homevault/test-support/benchmark-proof.
 import { verifyNoteSaveSafety } from '../apps/homenotes/test-support/save-journey.mjs';
 import { verifyFolderUpload } from '../apps/homecloud/test-support/demo-folders.mjs';
 import { verifyTemplates } from '../apps/homenotes/test-support/templates-journey.mjs';
-import { verifyFolderManagement } from '../apps/homenotes/test-support/folders-journey.mjs';
+import { verifyFolderManagement, verifyPhoneFolders } from '../apps/homenotes/test-support/folders-journey.mjs';
 import { verifyMediaKeyboard } from '../apps/homemedia/test-support/keyboard-journey.mjs';
 import { verifyVideoPosters } from '../apps/homemedia/test-support/poster-journey.mjs';
 const server = spawn(process.execPath, ['demo/serve.mjs'], { env: { ...process.env, PORT: '4174' }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -25,6 +25,7 @@ try {
   await verifyNoteSaveSafety(browser, origin);
   await verifyTemplates(browser, origin);
   await verifyFolderManagement(browser, origin);
+  await verifyPhoneFolders(browser, origin);
   const restricted = await browser.newContext({ serviceWorkers: 'block' });
   try {
     await restricted.addInitScript(() => {

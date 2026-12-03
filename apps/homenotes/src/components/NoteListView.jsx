@@ -18,7 +18,9 @@ function timeAgo(iso) {
   return date.toLocaleDateString();
 }
 
-export default function NoteListView({ title, filterParams, emptyMessage, actions = null, notice = "" }) {
+// back: a link shown above the title; folderBar: what sits between the header and
+// the notes (the phone-only folder block). Both are optional.
+export default function NoteListView({ title, filterParams, emptyMessage, actions = null, notice = "", back = null, folderBar = null }) {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,6 +52,7 @@ export default function NoteListView({ title, filterParams, emptyMessage, action
   return (
     <main className="page">
       <div className="page-header">
+        {back}
         <h1 className="page-title">{title}</h1>
         <div className="page-toolbar">
           {actions}
@@ -68,6 +71,7 @@ export default function NoteListView({ title, filterParams, emptyMessage, action
         </p>
       )}
       {error && <div className="error-banner">{error}</div>}
+      {folderBar}
 
       {loading ? (
         <div className="loading-state">Loading notes…</div>

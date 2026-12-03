@@ -80,6 +80,13 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Notes works on phones without the sidebar. Below 760px, All Notes and every
+  folder page offer New note and New folder (New subfolder inside a folder), and
+  list the folders one level down. Folder pages link back to their parent. A note
+  started from a folder page begins in that folder. Before, phones could neither
+  open nor create a folder, and could start a note only from a template. Wider
+  screens are unchanged. The note editor's folder list now shows full paths, so
+  same-named subfolders can be told apart.
 - Deleting a Notes folder that held notes already in Trash no longer fails with
   a server error. Those notes stay in Trash and restore to no folder. Moving a
   folder now refuses a destination that already has a folder with the same name,

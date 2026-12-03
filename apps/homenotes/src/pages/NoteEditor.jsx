@@ -3,6 +3,7 @@ import { useBeforeUnload, useBlocker, useNavigate, useOutletContext, useParams }
 import { createNoteSaveQueue } from '../noteSaveQueue.js';
 import { renderMarkdownToSafeHtml } from "../markdown.js";
 import { api } from "../api.js";
+import { folderOptions } from "../folders.js";
 import { StarGlyph, TrashGlyph, PaperclipGlyph, HistoryGlyph, FolderGlyph, TagGlyph } from "../components/icons.jsx";
 
 function timeAgo(iso) {
@@ -344,9 +345,9 @@ function Editor({ noteId }) {
             }}
           >
             <option value="">No folder</option>
-            {folders.map((f) => (
+            {folderOptions(folders).map((f) => (
               <option key={f.id} value={f.id}>
-                {f.name}
+                {f.label}
               </option>
             ))}
           </select>

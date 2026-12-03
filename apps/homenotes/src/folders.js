@@ -1,4 +1,4 @@
-// Pure helpers for the folder actions on a folder's page. The server enforces
+// Pure helpers for folder navigation and the folder actions. The server enforces
 // every rule (unique sibling names, no move into the folder's own subtree);
 // these only keep the choices and messages honest before a request is sent.
 
@@ -37,15 +37,26 @@ export function subtreeIds(folders, id) {
   return ids;
 }
 
-// Where a folder may move: the top level, then every folder outside its own
-// subtree, labelled with its full path and sorted by it.
-export function moveTargets(folders, id) {
-  const blocked = subtreeIds(folders, id);
-  const targets = folders
-    .filter((f) => !blocked.has(String(f.id)))
+// Every folder labelled with its full path and sorted by it, so two subfolders
+// with the same name stay distinguishable.
+export function folderOptions(folders) {
+  return folders
     .map((f) => ({ id: f.id, label: folderPath(folders, f.id) }))
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
-  return [{ id: null, label: "Top level" }, ...targets];
+}
+
+// Where a folder may move: the top level, then every folder outside its own
+// subtree, by full path.
+export function moveTargets(folders, id) {
+  const blocked = subtreeIds(folders, id);
+  return [{ id: null, label: "Top level" }, ...folderOptions(folders).filter((t) => !blocked.has(String(t.id)))];
+}
+
+// The folders directly inside parentId (null or undefined for the top level), by name.
+export function childFolders(folders, parentId) {
+  return folders
+    .filter((f) => (parentId == null ? f.parentId == null : f.parentId != null && String(f.parentId) === String(parentId)))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 }
 
 function count(n, one, many) {

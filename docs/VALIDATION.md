@@ -20,6 +20,20 @@ It allows only the two expected 409 console entries. The desktop folder page,
 the Delete dialog and the 390px Move dialog were inspected by screenshot. Phone
 access to folders followed in audit #12 (below).
 
+## Sign-in entry points
+
+On 2026-12-03, Windows/Node 26 passed the frontend tests and production builds of
+all seven web frontends: HOME (8), Cloud (6), Media (11), Monitor (16), Notes (28),
+Tasks (10) and Vault (34). The production Notes bundle links to `/register` and
+`/settings`. In the Edge demo gate, a signed-out 390×844 browser opens each
+sign-in page and checks that it fits. From Notes, Media, Tasks, Vault and Cloud it
+follows "Create one in HOME" to HOME's "Create account" page. From Monitor, which
+offers no sign-up link, it follows "Open HOME" to HOME's sign-in page. It also
+checks that `cloud/#/register` forwards to HOME's form. With the old sign-in
+pages, the gate fails at the first "Create one in HOME". The Notes and Monitor
+sign-in pages were inspected at 390px. No real Core/HOME fixture ran: the links
+are static, and the registration API is unchanged.
+
 ## Missing notes and albums
 
 On 2026-12-03, Windows/Node 26 passed the HomeNotes frontend tests (28) and the
@@ -448,7 +462,7 @@ when they disagree.
 | Boundary | Entry points | Inspect |
 |---|---|---|
 | Cryptographic format | [crypto.js](../apps/homevault/src/crypto.js) | Argon2id/WASM, randomness, AES-GCM, encodings, recovery checksum, key import/export, verifier |
-| Setup and unlock | [Setup](../apps/homevault/src/pages/Setup.jsx), [Unlock](../apps/homevault/src/pages/Unlock.jsx) | Password/recovery inputs, independent wrapping paths, verifier checks, recovery-kit acknowledgment, sign-out from the locked and create screens |
+| Setup and unlock | [Login](../apps/homevault/src/pages/Login.jsx), [Setup](../apps/homevault/src/pages/Setup.jsx), [Unlock](../apps/homevault/src/pages/Unlock.jsx), [HOME links](../apps/homevault/src/accountNavigation.js) | Password/recovery inputs, independent wrapping paths, verifier checks, recovery-kit acknowledgment, sign-out from the locked and create screens, the signed-out page's static "Create one in HOME" link (no token or account data in the URL) |
 | Recovery and rotation | [Recover](../apps/homevault/src/pages/Recover.jsx), [Settings](../apps/homevault/src/pages/Settings.jsx) | Recover then set password, password rewrap, recovery regeneration, clipboard/download, deletion language |
 | Unlocked lifetime | [vaultContext](../apps/homevault/src/vaultContext.jsx), [App](../apps/homevault/src/App.jsx), [Layout](../apps/homevault/src/components/Layout.jsx) | Five-minute idle lock, explicit lock, session expiry, sign-out/account switching, async operations and unmounts |
 | Item data/DOM | [ItemDetail](../apps/homevault/src/pages/ItemDetail.jsx), [Vault/Trash](../apps/homevault/src/pages/Vault.jsx), [API](../apps/homevault/src/api.js), [session adapter](../apps/homevault/src/session.js), [clipboard](../apps/homevault/src/clipboard.js) | Separate encrypted titles/data, plaintext field lifetime, error paths, clipboard writes and timed clearing, metadata, shared login |

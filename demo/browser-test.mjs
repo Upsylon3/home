@@ -30,6 +30,36 @@ try {
   await verifyPhoneFolders(browser, origin);
   await verifyMissingNote(browser, origin);
   await verifyMissingAlbum(browser, origin);
+  // Signed out, every app's sign-in page leads on to HOME: account creation for the
+  // apps, HOME itself for administrator-only Monitor. Cloud's old register link
+  // forwards to HOME's form, the only one.
+  const signedOut = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await signedOut.addInitScript(() => localStorage.setItem('home_demo_started', 'yes'));
+    const out = await signedOut.newPage();
+    out.on('pageerror', e => errors.push(e.message));
+    out.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    const createAccount = () => out.getByRole('heading', { name: 'Create account', exact: true }).waitFor();
+    for (const app of ['notes/', 'media/', 'tasks/', 'vault/', 'cloud/']) {
+      await out.goto(origin + app);
+      await out.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+      assert.ok(await out.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${app} sign-in must fit a 390px viewport`);
+      await out.getByRole('link', { name: 'Create one in HOME', exact: true }).click();
+      await createAccount();
+      assert.equal(new URL(out.url()).pathname, new URL(origin).pathname, `${app} sign-up opens HOME`);
+    }
+    await out.goto(origin + 'monitor/');
+    await out.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    assert.equal(await out.getByRole('link', { name: 'Create one in HOME', exact: true }).count(), 0, 'Monitor is for administrators');
+    await out.getByRole('link', { name: 'Open HOME', exact: true }).click();
+    await out.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
+    assert.equal(new URL(out.url()).pathname, new URL(origin).pathname, 'Open HOME leaves Monitor');
+    await out.goto(origin + 'cloud/#/register');
+    await createAccount();
+    assert.equal(new URL(out.url()).pathname, new URL(origin).pathname, 'Cloud register forwards to HOME');
+  } finally {
+    await signedOut.close();
+  }
   const restricted = await browser.newContext({ serviceWorkers: 'block' });
   try {
     await restricted.addInitScript(() => {

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, setToken } from "../api.js";
 import { PulseGlyph } from "../components/icons.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import { homeUrl } from "../accountNavigation.js";
 
 export default function Login({ onAuthed }) {
   const [username, setUsername] = useState("");
@@ -140,6 +141,11 @@ export default function Login({ onAuthed }) {
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        {/* Monitor is for administrators; everyone else's apps start in HOME. */}
+        <div className="switch-row">
+          Not an administrator? <a href={homeUrl}>Open HOME</a>
+        </div>
       </div>
     </div>
   );

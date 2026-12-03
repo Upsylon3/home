@@ -60,7 +60,9 @@ See [search](#cross-app-search) and
 nginx exposes the entry point and routes apps under one origin. Frontends share
 `home_session_token` through `design/session.js`; this is a bearer token in
 localStorage, not a cookie or a separate login per app. The shared origin is
-also a shared XSS boundary.
+also a shared XSS boundary. Accounts are created only in HOME (`/register`, which
+also takes the owner's setup code). Every other app's sign-in page links there or
+to HOME through `design/accountNavigation.js`, and `/cloud/register` forwards there.
 
 | Path | Destination |
 |---|---|

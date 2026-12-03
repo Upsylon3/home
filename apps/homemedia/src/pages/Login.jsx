@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, setToken } from "../api.js";
 import { ImageGlyph } from "../components/icons.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import { homeRegisterUrl } from "../accountNavigation.js";
 
 // Same identity provider as HomeCloud and Home (§27) — signs in against the
 // exact same /api/auth/login, no separate account system of its own.
@@ -142,6 +143,10 @@ export default function Login({ onAuthed }) {
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        <div className="switch-row">
+          No account yet? <a href={homeRegisterUrl}>Create one in HOME</a>
+        </div>
       </div>
     </div>
   );

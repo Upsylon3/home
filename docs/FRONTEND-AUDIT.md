@@ -45,7 +45,7 @@ misleading state or a large usability cost; **low** = polish.
 | 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Fixed ([#137](https://github.com/Upsylon3/home/pull/137)) |
 | 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Fixed ([#142](https://github.com/Upsylon3/home/pull/142)) |
-| 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
+| 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Fixed ([#143](https://github.com/Upsylon3/home/pull/143)) |
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Fixed ([#140](https://github.com/Upsylon3/home/pull/140)) |
@@ -137,12 +137,33 @@ journeys `apps/homenotes/test-support/missing-journey.mjs` and
 and a 403 into the page's `fetch`. They run in the demo gate and against real
 Core/Cloud/Notes and Core/Cloud/Media, and each fails on the old code.
 
-#### 6. Sign-in pages without a way forward
+#### 6. Sign-in pages without a way forward (fixed)
 
-Only HOME and Cloud link to registration. A new person who opens `/notes/` first
-reaches a sign-in form with no way to create an account or open HOME. This is part
-of roadmap §3's registration/login audit, which also covers the duplicated HOME
-and Cloud `Register.jsx`.
+*Reproduce (before the fix):* only HOME and Cloud link to registration. A new
+person who opens `/notes/` first reaches a sign-in form with no way to create an
+account or open HOME. This is part of roadmap §3's registration/login audit,
+which also covers the duplicated HOME and Cloud `Register.jsx`.
+
+*Entry points after the fix:*
+
+| Entry point | Signs in | Creates an account |
+|---|---|---|
+| HOME `/login`, `/register` | Yes | Yes: the only form, with the owner's setup code |
+| Cloud `/cloud/login` | Yes | Links to HOME's form |
+| Cloud `/cloud/register` | — | Forwards to HOME's form |
+| Media, Notes, Tasks, Vault sign-in | Yes | "Create one in HOME" |
+| Monitor sign-in (administrators only) | Yes | "Open HOME" instead; a new account would not be an administrator |
+| HomeSync Android | Yes | No; left in roadmap §3, since it needs its own APK checks |
+
+*Fix:* `design/accountNavigation.js` now exports `homeUrl`, `homeAccountUrl` and
+`homeRegisterUrl` from one HOME base (`/` in production, the dev server on 5174,
+the hash-router base in the demo). Vault now gets a copy too. Cloud's duplicate
+`Register.jsx` and its unused registration API calls are gone. Its `/register`
+route forwards to HOME with a link fallback. Owner setup codes, the auth APIs and
+existing sessions are unchanged. A signed-out 390px journey in the demo gate
+follows each link to HOME's "Create account" page, or to HOME's sign-in page from
+Monitor, and checks the Cloud forward. It fails on the old code at the first
+"Create one in HOME".
 
 #### 7. Demo API fidelity (fixed)
 

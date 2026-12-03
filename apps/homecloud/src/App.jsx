@@ -2,10 +2,25 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { api, getToken } from "./api.js";
 import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
+import { homeRegisterUrl } from "./accountNavigation.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
 import Admin from "./pages/Admin.jsx";
+
+// Accounts are created in HOME, which also handles the owner's setup code. Old
+// /cloud/register links go there instead of to a second copy of the form.
+function HomeRegisterRedirect() {
+  useEffect(() => {
+    window.location.replace(homeRegisterUrl);
+  }, []);
+  return (
+    <div className="auth-screen">
+      <p>
+        <a href={homeRegisterUrl}>Opening HOME to create an account…</a>
+      </p>
+    </div>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -54,7 +69,7 @@ export default function App() {
       />
       <Route
         path="/register"
-        element={user ? <Navigate to="/" replace /> : <Register onAuthed={setUser} />}
+        element={user ? <Navigate to="/" replace /> : <HomeRegisterRedirect />}
       />
       <Route
         path="/"

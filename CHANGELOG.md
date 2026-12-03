@@ -80,6 +80,11 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Every app's sign-in page now leads on to HOME. Media, Notes, Tasks, Vault and
+  Cloud link to "Create one in HOME"; administrator-only Monitor links to HOME.
+  HOME's form is now the only one, so it always handles the owner's setup code.
+  Cloud's duplicate sign-up page was removed, and old `/cloud/register` links
+  forward to HOME. Sign-in, the auth APIs and existing sessions are unchanged.
 - A deleted or mistyped note or album link now says "Note not found" or "Album
   not found" and links back to all notes or to albums, instead of a bare "Not
   found." whose Retry could not help. Retry is offered only when the network or

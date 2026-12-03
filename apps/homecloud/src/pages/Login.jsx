@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api, setToken } from "../api.js";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import { homeRegisterUrl } from "../accountNavigation.js";
 
 export default function Login({ onAuthed }) {
   const [username, setUsername] = useState("");
@@ -137,7 +138,7 @@ export default function Login({ onAuthed }) {
         </form>
 
         <div className="switch-row">
-          No account yet? <Link to="/register">Create one</Link>
+          No account yet? <a href={homeRegisterUrl}>Create one in HOME</a>
         </div>
       </div>
     </div>

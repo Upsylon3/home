@@ -61,7 +61,7 @@ for app in "${FRONTENDS[@]}"; do
 done
 
 # Account links share one production/dev destination and a demo build override.
-for app in apps/homecloud apps/homemedia apps/homemonitor apps/homenotes apps/hometasks; do
+for app in apps/homecloud apps/homemedia apps/homemonitor apps/homenotes apps/hometasks apps/homevault; do
   cp design/accountNavigation.js "$app/src/accountNavigation.js"
   echo "synced accountNavigation.js -> $app/src"
 done

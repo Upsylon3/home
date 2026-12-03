@@ -61,8 +61,12 @@ authentication authorities.
   duplicate Cloud account controls after API/browser proof.~~ Existing Cloud
   bookmarks preserve storage preferences/audit and link to HOME. See
   [validation](VALIDATION.md#unified-home-accounts) for executed checks.
-- Audit registration/login entry points across the remaining frontends;
-  preserve owner setup, compatible auth APIs and existing sessions.
+- ~~Audit registration/login entry points across the web frontends.~~ Accounts
+  are created only in HOME; every other sign-in page links there and Cloud's
+  duplicate form forwards there. See [audit #6](FRONTEND-AUDIT.md#6-sign-in-pages-without-a-way-forward-fixed).
+- Review the HomeSync Android sign-in entry point, which signs in only and does
+  not say where accounts are created; preserve owner setup, compatible auth APIs
+  and existing sessions.
 - ~~Replace stale Cloud account guidance in Media, Notes, Tasks and Monitor
   Settings with working HOME account links.~~ Their appearance controls and
   Vault's separate master-password controls remain app-owned. Continue the

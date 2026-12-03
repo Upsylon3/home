@@ -141,7 +141,10 @@ export default function Settings() {
 
       <div className="panel">
         <h3 className="panel-title">Sessions</h3>
-        <p className="panel-desc">Every device that's signed in with your account.</p>
+        <p className="panel-desc">
+          Every device that's signed in with your account. Sign out ends HOME in this browser, for every app. Sign out
+          of every device also ends the sessions listed here.
+        </p>
         {sessionError ? (
           <p role="alert">Could not load sessions. Refresh to try again.</p>
         ) : sessions === null ? (
@@ -160,14 +163,19 @@ export default function Settings() {
             </div>
           ))
         )}
-        <button
-          className="btn btn-danger-ghost"
-          style={{ marginTop: 16 }}
-          onClick={handleLogoutEverywhere}
-          disabled={loggingOutEverywhere}
-        >
-          {loggingOutEverywhere ? "Signing out…" : "Sign out of every device"}
-        </button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+          <button className="btn btn-ghost" type="button" onClick={onLogout} disabled={loggingOutEverywhere}>
+            Sign out
+          </button>
+          <button
+            className="btn btn-danger-ghost"
+            type="button"
+            onClick={handleLogoutEverywhere}
+            disabled={loggingOutEverywhere}
+          >
+            {loggingOutEverywhere ? "Signing out…" : "Sign out of every device"}
+          </button>
+        </div>
       </div>
 
       <div className="panel">

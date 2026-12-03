@@ -3,6 +3,21 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Phone sign-out
+
+On 2026-12-03, Windows/Node 26 built the demo and passed the frontend tests of
+HomeVault (34), HomeNotes (21), HomeTasks (10), HomeMedia (10), HomeMonitor (16) and
+HOME (8). At 390×844, the Edge demo gate requires exactly one visible Sign out on
+HOME, Media, Notes, Tasks and Monitor Settings and on Vault's Unlock screen. It
+then unlocks the test vault, signs out from Vault Settings, and signs in again to a
+locked vault, with zero browser console errors. With only `apps/` reverted, the
+same gate fails at HOME Settings. HOME's real-service fixture
+(`apps/home/test-support/account-browser.cjs`) passed with disposable data. Media,
+Vault and HOME phone screens were inspected by screenshot in the app's browser
+pane. The Vault envelope reset after sign-out was reviewed in code only: the demo
+has one account, so switching accounts in a tab was not exercised. No physical
+phone was used.
+
 ## Cloud phone shell
 
 On 2026-12-03, Windows/Node 26 built HomeCloud and passed its tests (6). The Edge
@@ -384,7 +399,7 @@ when they disagree.
 | Boundary | Entry points | Inspect |
 |---|---|---|
 | Cryptographic format | [crypto.js](../apps/homevault/src/crypto.js) | Argon2id/WASM, randomness, AES-GCM, encodings, recovery checksum, key import/export, verifier |
-| Setup and unlock | [Setup](../apps/homevault/src/pages/Setup.jsx), [Unlock](../apps/homevault/src/pages/Unlock.jsx) | Password/recovery inputs, independent wrapping paths, verifier checks, recovery-kit acknowledgment |
+| Setup and unlock | [Setup](../apps/homevault/src/pages/Setup.jsx), [Unlock](../apps/homevault/src/pages/Unlock.jsx) | Password/recovery inputs, independent wrapping paths, verifier checks, recovery-kit acknowledgment, sign-out from the locked and create screens |
 | Recovery and rotation | [Recover](../apps/homevault/src/pages/Recover.jsx), [Settings](../apps/homevault/src/pages/Settings.jsx) | Recover then set password, password rewrap, recovery regeneration, clipboard/download, deletion language |
 | Unlocked lifetime | [vaultContext](../apps/homevault/src/vaultContext.jsx), [App](../apps/homevault/src/App.jsx), [Layout](../apps/homevault/src/components/Layout.jsx) | Five-minute idle lock, explicit lock, session expiry, sign-out/account switching, async operations and unmounts |
 | Item data/DOM | [ItemDetail](../apps/homevault/src/pages/ItemDetail.jsx), [Vault/Trash](../apps/homevault/src/pages/Vault.jsx), [API](../apps/homevault/src/api.js), [session adapter](../apps/homevault/src/session.js), [clipboard](../apps/homevault/src/clipboard.js) | Separate encrypted titles/data, plaintext field lifetime, error paths, clipboard writes and timed clearing, metadata, shared login |
@@ -409,7 +424,7 @@ or acceptance decision. Reviewer must decide what blocks real use.
 | Record/field binding and replay | GCM rejects wrong keys/modified bytes, but no AAD binds ciphertext to vault/item/field/type/version. Test valid same-vault ciphertext substitution, whole-record replay and rollback; existing bit-flip tests do not establish contextual integrity. |
 | Rewrap versus revocation | Password change and kit regeneration leave the vault key unchanged. Old password/kit plus an old envelope can expose the same key, including for later items. Regeneration rejects the old kit against the **current** envelope only. A compromised data key is not revoked; data-key rotation is not implemented. |
 | Recovery/parser limits | Check exact decoded key/IV/salt lengths, checksum behavior, normalization, malformed base64/JSON, finite/integer KDF limits and resource-exhaustion behavior. Backend shape checks are not complete format validation. |
-| Key/plaintext lifetime | Probe lock/idle timer, tab visibility, refresh, sign-out, account switching, expiry while decrypting/saving, async completion after lock, React state and browser history/caches. Item and recovery-key copies share one best-effort 30-second clear: it writes an empty string without reading the clipboard back, each copy restarts the window, and closing the tab cancels it. Review that it cannot outlive the vault session in an unexpected way. |
+| Key/plaintext lifetime | Probe lock/idle timer, tab visibility, refresh, sign-out, account switching, expiry while decrypting/saving, async completion after lock, React state and browser history/caches. Item and recovery-key copies share one best-effort 30-second clear: it writes an empty string without reading the clipboard back, each copy restarts the window, and closing the tab cancels it. Review that it cannot outlive the vault session in an unexpected way. Since 2026-12-03, every sign-out path (sidebar, Settings, Unlock, Setup) and session expiry also forget the vault envelope, and sign-out unmounts the key provider. Confirm that no key, envelope or idle timer survives an account switch in one tab. |
 | Entire shared origin | Inventory all sibling HTML/Markdown/URL sinks, CSP/WASM exceptions, same-origin script trust and fetch targets. `connect-src 'self'` does not prevent a malicious allowed script writing secrets to same-origin services. Scoped application keys do not sandbox scripts holding the shared browser session. |
 | Ownership and identity | Try foreign item/vault IDs, stale epochs/disabled users, admin impersonation and all Trash endpoints. Backend verification can cache success five seconds. Core account unlock and Vault master unlock are separate controls. |
 | Recovery/deletion/backup UX | Verify loss before recovery-kit acknowledgment, copies/downloads, old kits/envelopes and restore. Whole-vault deletion includes Trash but is not secure erasure of SQLite pages, backups, exports or already-unlocked copies. Review the administrator reset in [Vault reset controls](SECURITY.md#administrator-vault-reset): live Core authority, explicit confirmation, exact vault generation and local audit; it does not revoke unlocked copies. |

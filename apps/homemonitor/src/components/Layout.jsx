@@ -61,7 +61,7 @@ export default function Layout({ user, onLogout }) {
             </NavLink>
           </div>
         </header>
-        <Outlet context={{ user }} />
+        <Outlet context={{ user, onLogout: handleLogout }} />
       </div>
 
       <nav className="bottom-nav">

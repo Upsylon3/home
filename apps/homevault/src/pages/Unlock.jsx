@@ -5,7 +5,7 @@ import AppIcon from "../components/AppIcon.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { base64ToBytes, deriveMasterKeyBits, importAesKeyRaw, unwrapVaultKey, decryptString, VERIFIER_PLAINTEXT } from "../crypto.js";
 
-export default function Unlock({ vaultRecord }) {
+export default function Unlock({ user, vaultRecord, onSignOut }) {
   const { unlock } = useVault();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -74,6 +74,12 @@ export default function Unlock({ vaultRecord }) {
 
         <div className="switch-row">
           Forgot your master password? <Link to="/recover">Use your recovery key</Link>
+        </div>
+        <div className="switch-row">
+          Signed in as <strong>{user.username}</strong>.{" "}
+          <button className="btn btn-ghost btn-sm" type="button" onClick={onSignOut} disabled={loading}>
+            Sign out
+          </button>
         </div>
       </div>
     </div>

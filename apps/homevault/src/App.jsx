@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { api, getToken } from "./api.js";
+import { api, getToken, setToken } from "./api.js";
 import { VaultProvider, useVault } from "./vaultContext.jsx";
 import Login from "./pages/Login.jsx";
 import Setup from "./pages/Setup.jsx";
@@ -55,9 +55,24 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when `user` itself changes
   }, [user]);
 
+  // Forget this account's vault envelope as well as the user, so the next
+  // sign-in in this tab checks its own vault instead of reusing this one.
+  function forgetAccount() {
+    setVaultRecord(null);
+    setCheckingVault(true);
+    setUser(null);
+  }
+
+  // Sign out of HOME in this browser. Clearing the user also unmounts
+  // VaultProvider, which discards the in-memory vault key.
+  function signOut() {
+    setToken(null);
+    forgetAccount();
+  }
+
   useEffect(() => {
     function handleSessionExpired() {
-      setUser(null);
+      forgetAccount();
     }
     window.addEventListener("homevault:session-expired", handleSessionExpired);
     return () => window.removeEventListener("homevault:session-expired", handleSessionExpired);
@@ -78,12 +93,12 @@ export default function App() {
 
   return (
     <VaultProvider>
-      <AuthedRoutes user={user} setUser={setUser} vaultRecord={vaultRecord} setVaultRecord={setVaultRecord} />
+      <AuthedRoutes user={user} onSignOut={signOut} vaultRecord={vaultRecord} setVaultRecord={setVaultRecord} />
     </VaultProvider>
   );
 }
 
-function AuthedRoutes({ user, setUser, vaultRecord, setVaultRecord }) {
+function AuthedRoutes({ user, onSignOut, vaultRecord, setVaultRecord }) {
   const { isUnlocked } = useVault();
 
   // No vault yet at all — the only place to be is Setup, regardless of
@@ -91,7 +106,7 @@ function AuthedRoutes({ user, setUser, vaultRecord, setVaultRecord }) {
   if (!vaultRecord) {
     return (
       <Routes>
-        <Route path="/setup" element={<Setup onCreated={setVaultRecord} />} />
+        <Route path="/setup" element={<Setup user={user} onCreated={setVaultRecord} onSignOut={onSignOut} />} />
         <Route path="*" element={<Navigate to="/setup" replace />} />
       </Routes>
     );
@@ -103,7 +118,7 @@ function AuthedRoutes({ user, setUser, vaultRecord, setVaultRecord }) {
   if (!isUnlocked) {
     return (
       <Routes>
-        <Route path="/unlock" element={<Unlock vaultRecord={vaultRecord} />} />
+        <Route path="/unlock" element={<Unlock user={user} vaultRecord={vaultRecord} onSignOut={onSignOut} />} />
         <Route path="/recover" element={<Recover vaultRecord={vaultRecord} onRecovered={setVaultRecord} />} />
         <Route path="*" element={<Navigate to="/unlock" replace />} />
       </Routes>
@@ -114,7 +129,7 @@ function AuthedRoutes({ user, setUser, vaultRecord, setVaultRecord }) {
     <Routes>
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/unlock" element={<Navigate to="/" replace />} />
-      <Route element={<Layout user={user} onLogout={() => setUser(null)} />}>
+      <Route element={<Layout user={user} onLogout={onSignOut} />}>
         <Route path="/" element={<Vault />} />
         <Route path="/trash" element={<Vault key="trash" trash />} />
         <Route path="/items/:itemId" element={<ItemDetail />} />

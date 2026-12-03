@@ -27,7 +27,7 @@ import {
 // silently generated in the background where they might never notice
 // it existed until they need it and don't have it.
 
-export default function Setup({ onCreated }) {
+export default function Setup({ user, onCreated, onSignOut }) {
   const { unlock } = useVault();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -208,6 +208,12 @@ export default function Setup({ onCreated }) {
             {loading ? "Creating vault…" : "Create vault"}
           </button>
         </form>
+        <div className="switch-row">
+          Signed in as <strong>{user.username}</strong>.{" "}
+          <button className="btn btn-ghost btn-sm" type="button" onClick={onSignOut} disabled={loading}>
+            Sign out
+          </button>
+        </div>
       </div>
     </div>
   );

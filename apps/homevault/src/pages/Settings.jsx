@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { api } from "../api.js";
 import { useVault } from "../vaultContext.jsx";
 import { CopyGlyph } from "../components/icons.jsx";
@@ -21,6 +21,7 @@ import {
 export default function Settings({ onVaultUpdated }) {
   const { vaultKey, lock } = useVault();
   const navigate = useNavigate();
+  const { user, onLogout } = useOutletContext();
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -139,6 +140,13 @@ export default function Settings({ onVaultUpdated }) {
         Retro intensity: how strongly the 1970s console styling shows.
       </p>
       <RetroControl />
+
+      <h2 style={{ marginTop: 32 }}>Account</h2>
+      <p style={{ color: "var(--text-dim)", fontSize: 13 }}>
+        Signed in as <strong>{user.username}</strong>. Signing out locks the vault and signs you out of every HOME app
+        in this browser.
+      </p>
+      <button className="btn btn-ghost" type="button" onClick={onLogout}>Sign out</button>
 
       <h2 style={{ marginTop: 32 }}>Change master password</h2>
       <p style={{ color: "var(--text-dim)", fontSize: 13 }}>

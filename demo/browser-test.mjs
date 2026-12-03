@@ -186,6 +186,25 @@ try {
   assert.ok(await page.getByRole('button', { name: 'Sign out', exact: true }).isVisible(), 'Sign out is reachable on phones');
   await cloudNav.getByRole('link', { name: 'Files' }).click();
   await page.getByRole('heading', { name: 'Your files' }).waitFor();
+  // Every other app hides the sidebar that holds Sign out on phones, so Settings (or Vault's locked
+  // screen) must offer exactly one visible Sign out. Hidden sidebar buttons are not counted.
+  for (const route of ['#/settings', 'media/#/settings', 'notes/#/settings', 'tasks/#/settings', 'monitor/#/settings', 'vault/']) {
+    await page.goto(origin + route); await page.locator('h1').first().waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Sign out', exact: true }).count(), 1, `${route} offers Sign out on phones`);
+  }
+  // Sign out from unlocked Vault Settings on a phone, then sign back in: the vault is locked again.
+  await page.getByLabel('Master password', { exact: true }).fill('home-demo-master-only');
+  await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+  await see('Browser test login');
+  await page.locator('.bottom-nav').getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('heading', { name: 'Account' }).waitFor();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
+  await page.getByLabel('Username').fill('demo');
+  await page.getByLabel('Password').fill('demo-only');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('heading', { name: 'Unlock your vault' }).waitFor();
+  await page.goto(origin + 'cloud/'); await page.getByRole('heading', { name: 'Your files' }).waitFor();
   await page.setViewportSize({ width: 1440, height: 960 });
   assert.equal(await cloudNav.isVisible(), false, 'Cloud keeps its sidebar on desktop');
   assert.ok(await page.locator('.dashboard > .sidebar').isVisible());

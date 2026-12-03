@@ -49,7 +49,8 @@ misleading state or a large usability cost; **low** = polish.
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Open |
-| 10 | high | Media, Notes, Tasks, Monitor, HOME | No way to sign out of this device on phones | Open |
+| 10 | high | Media, Notes, Tasks, Monitor, Vault, HOME | No way to sign out of this device on phones | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
+| 11 | medium | Vault | Signing in again in the same tab reused the previous account's vault envelope | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -151,13 +152,32 @@ and deleted from the Notes UI. Deleting must confirm how many notes go to Trash,
 using the existing `force` flow. Tests must cover the real backend's refusal
 cases, such as moving a folder inside itself.
 
-#### 10. No sign-out on phones
+#### 10. No sign-out on phones (fixed)
 
-Found while fixing #4. Media, Notes, Tasks and Monitor put **Sign out** only in the
-sidebar, which they hide below 760px. Their phone top bar and bottom bar offer
-none, and neither do their Settings pages. HOME's phone layout offers only "Sign
-out of every device" in Settings. A probe at 390px counted zero visible sign-out
-controls on each app's home and Settings routes; Vault was not unlocked in that
-probe. Cloud is fixed by #4. *Accept when:* every app has a visible **Sign out**
-(this device) on phones. Settings is the natural place, and Notes must keep its
-unsaved-changes guard. The demo gate must check each app at 390px.
+*Reproduce (before the fix):* found while fixing #4. Media, Notes, Tasks, Monitor
+and Vault put **Sign out** only in the sidebar, which they hide below 760px. Their
+phone top bar and bottom bar offered none, and neither did their Settings pages.
+HOME's phone layout offered only "Sign out of every device". Vault's Unlock and
+Setup screens had no sign-out at any width, so a locked vault could not be signed
+out without its master password. Cloud was fixed by #4.
+
+*Fix:* each app's Settings page now has **Sign out** next to the HOME account
+link, using the same handler as the sidebar. Notes therefore keeps its
+unsaved-changes guard. HOME's Sessions panel offers **Sign out** beside **Sign out
+of every device**. Vault adds an Account section to Settings, and a "Signed in as
+… Sign out" line to the Unlock and Setup screens. It is not shown on the
+recovery-kit step, where leaving would lose the unsaved key. Sign out still only
+clears this browser's shared token, as before; no new server call. At 390px, the
+demo gate requires exactly one visible **Sign out** on HOME, Media, Notes, Tasks and
+Monitor Settings and on Vault's locked screen. It fails on the old code at HOME
+Settings. It then signs out from unlocked Vault Settings and signs back in.
+
+#### 11. Vault reused the previous account's envelope (fixed)
+
+Found while fixing #10. Signing out cleared the user, which unmounted the vault key,
+but `App.jsx` kept the vault envelope and never re-checked it. After signing in
+again in the same tab, without a reload, the next account saw the previous
+account's Unlock screen. If that account had no vault, it was not offered Setup.
+Sign-out and session expiry now forget the envelope, so the next sign-in loads its
+own vault. Listed in the Vault review handoff in
+[VALIDATION.md](VALIDATION.md#vault-review).

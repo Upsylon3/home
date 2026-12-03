@@ -1,5 +1,4 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { setToken } from "../api.js";
 import { useVault } from "../vaultContext.jsx";
 import { KeyGlyph, GearGlyph, PlusGlyph, TrashGlyph } from "../components/icons.jsx";
 import AppIcon from "../components/AppIcon.jsx";
@@ -10,7 +9,6 @@ export default function Layout({ user, onLogout }) {
   const { lock } = useVault();
 
   function handleLogout() {
-    setToken(null);
     onLogout();
     navigate("/login");
   }
@@ -78,7 +76,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         </header>
 
-        <Outlet />
+        <Outlet context={{ user, onLogout: handleLogout }} />
       </div>
 
       <nav className="bottom-nav">

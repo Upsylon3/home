@@ -156,7 +156,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         )}
 
-        <Outlet context={{ user, folders, foldersStatus, reloadFolders: loadFolders }} />
+        <Outlet context={{ user, folders, foldersStatus, reloadFolders: loadFolders, onLogout: handleLogout }} />
       </div>
 
       <nav className="bottom-nav">

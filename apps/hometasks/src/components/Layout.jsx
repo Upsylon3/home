@@ -182,7 +182,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         )}
 
-        <Outlet context={{ user, projects, projectsStatus, summary, today, reloadSidebar }} />
+        <Outlet context={{ user, projects, projectsStatus, summary, today, reloadSidebar, onLogout: handleLogout }} />
       </div>
 
       <nav className="bottom-nav">

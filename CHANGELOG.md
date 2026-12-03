@@ -75,6 +75,13 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Offer Sign out on phones in every app. HOME, Media, Notes, Tasks, Monitor and
+  Vault hid Sign out with the sidebar below 760px. It is now in each app's
+  Settings, beside Sign out of every device in HOME, and on Vault's Unlock and
+  Setup screens, so a locked vault can be signed out too. Sign out still clears
+  only this browser's session, and Notes still asks before discarding unsaved
+  changes. Vault also forgets the signed-out account's vault, so signing in again
+  in the same tab loads the new account's vault instead of the previous one.
 - Deploy the public browser demo again. GitHub now blocks `pull_request_target`
   on public repositories by default, which stopped every deploy from 2 December
   2026. The last run before that failed because it compared against a PR branch

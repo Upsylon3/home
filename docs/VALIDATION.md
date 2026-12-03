@@ -34,6 +34,22 @@ pages, the gate fails at the first "Create one in HOME". The Notes and Monitor
 sign-in pages were inspected at 390px. No real Core/HOME fixture ran: the links
 are static, and the registration API is unchanged.
 
+## HomeSync sign-in limit per phone
+
+On 2026-12-03, Windows/Node 26 passed the HomeSync backend tests (24). The new
+`apps/homesync-backend/test/authProxyVisitor.test.js` boots real, disposable
+Core/Cloud/Sync with Core's sign-in limiter on, and calls HomeSync with
+`X-Forwarded-For` as the gateway does. After ten wrong sign-ins from one phone,
+the next is refused with 429 while another phone still gets 401. Code checks
+behave the same. A phone that puts invented addresses before the one the gateway
+appends is still limited. A sign-in's User-Agent becomes the session's device
+name. With the old proxy every test fails: the second phone is refused at once.
+Without only the User-Agent forwarding, only the device-name test fails. A
+throwaway script against disposable Core confirmed the private-network limit in
+[security](SECURITY.md): a device behind a private address that invents a new
+address each time was never refused in 15 attempts. That applies to browser
+sign-ins too and is unchanged here. No gateway, Docker stack or phone was run.
+
 ## Android sign-in entry point
 
 On 2026-12-03 the Windows workstation had no JDK or Android SDK, so the debug

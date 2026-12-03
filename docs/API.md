@@ -96,10 +96,11 @@ without a token, session, account or data migration:
 
 These are shared router mounts, not redirects or duplicate implementations.
 All attached auth attempts share one IP budget across paths and endpoints;
-switching prefixes cannot reset the limiter. Tokens issued through either
-prefix work through both. Known success and failure payloads retain the
-legacy contract, including string `error` fields and Core's existing `403`
-for disabled accounts. This additive path migration does not silently convert
+switching prefixes cannot reset the limiter. HomeSync's sign-in proxy forwards
+the caller's address, so a phone draws on its own budget too. Tokens issued
+through either prefix work through both. Known success and failure payloads
+retain the legacy contract, including string `error` fields and Core's existing
+`403` for disabled accounts. This additive path migration does not silently convert
 auth/admin error formats to the platform `{error: {code, message, requestId}}`
 shape. Other Core platform routes keep their established format.
 
@@ -719,7 +720,7 @@ The API the Android app talks to. No web frontend of its own.
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/api/homesync/health` | *(no auth)* |
-| POST | `/api/homesync/auth/login` \| `/auth/2fa/verify` | *(no auth)* Proxied straight through to HomeCore, so the Android app has one address to enter |
+| POST | `/api/homesync/auth/login` \| `/auth/2fa/verify` | *(no auth)* Proxied straight through to HomeCore, so the Android app has one address to enter. Passes on `X-Forwarded-For` (plus the address it was called from) and `User-Agent`, so Core limits and names each phone's sessions separately |
 | GET | `/api/homesync/auth/me` | Proxied through to HomeCore |
 | POST/GET | `/api/homesync/devices` | Register / list this account's devices |
 | DELETE | `/api/homesync/devices/:id` | Remove a device |

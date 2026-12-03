@@ -13,10 +13,29 @@ const router = express.Router();
 // front of a plain Node service the way there is for those, so this does
 // the same job by hand: forward the request, forward the response,
 // nothing more.
+//
+// Core limits sign-in attempts per visitor and names each session after the
+// client's User-Agent. It finds the visitor in X-Forwarded-For, believing
+// private proxies only (homecore/src/rateLimiter.js). So act as one more
+// proxy in that chain: pass on what the gateway sent and append the address
+// this request really came from. Core's own rules then pick the visitor, as
+// for a browser behind the gateway. Without this, every phone looked like
+// this container and all of them shared one limit of attempts.
+function clientHeaders(req) {
+  const headers = {};
+  const forwardedFor = [req.headers["x-forwarded-for"], req.socket.remoteAddress].filter(Boolean).join(", ");
+  if (forwardedFor) headers["X-Forwarded-For"] = forwardedFor;
+  if (req.headers["user-agent"]) headers["User-Agent"] = req.headers["user-agent"];
+  return headers;
+}
+
 async function proxy(req, res, path, init) {
   let upstream;
   try {
-    upstream = await fetch(`${HOMECORE_URL}${path}`, init);
+    upstream = await fetch(`${HOMECORE_URL}${path}`, {
+      ...init,
+      headers: { ...clientHeaders(req), ...init.headers }
+    });
   } catch {
     return res.status(502).json({ error: "Couldn't reach HomeCloud." });
   }

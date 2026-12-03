@@ -57,7 +57,12 @@ independent review and public-network drills remain unfinished; see the
   expiring after 15 minutes. Consumption and account creation are transactional.
   Source/development installs retain open registration unless explicitly configured.
 - Authentication routes are limited to ten attempts per 15 minutes per IP.
-  Proxy trust must match the deployment; do not expose service ports directly.
+  HomeSync's sign-in proxy passes on the forwarding chain, so each phone counts
+  separately instead of every phone sharing HomeSync's address. Core believes
+  forwarded addresses from any private address, so a device on the same private
+  network can invent a new address for each attempt and avoid the limit; it
+  slows guessing from the internet, not from the LAN. Proxy trust must match the
+  deployment; do not expose service ports directly.
 - App backends verify sessions with Core. Successful identities may be cached
   for at most five seconds; expired entries are not reused during outages.
   Verification has a five-second deadline and bounded caches/in-flight work.

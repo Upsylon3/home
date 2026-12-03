@@ -80,6 +80,13 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Each phone now has its own sign-in limit. HomeSync's sign-in proxy dropped the
+  phone's address, so Core counted every Android sign-in and code check as the
+  HomeSync service: 10 attempts in 15 minutes from any phone, successful ones
+  included, blocked Android sign-in for everyone. The proxy now passes on the
+  gateway's forwarding chain and the phone's User-Agent, so the limit and HOME's
+  signed-in devices list treat each phone like a browser. The auth API is
+  unchanged.
 - HomeSync's Android sign-in screen now asks for a HOME account and offers
   "Create one in HOME", which opens HOME's sign-up page for the typed server
   address in the browser, where the owner's setup code is handled. The address

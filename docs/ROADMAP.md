@@ -69,11 +69,15 @@ authentication authorities.
   sign-up page for the typed address and explains each server refusal; owner
   setup, the auth APIs and stored sessions are unchanged. See
   [audit #6](FRONTEND-AUDIT.md#6-sign-in-pages-without-a-way-forward-fixed).
-- Pass the phone's address through HomeSync's sign-in proxy
-  (`apps/homesync-backend/src/authProxy.js`). Core sees every Android sign-in
-  and code check as coming from the HomeSync container, so all phones share one
-  limit of 10 attempts per 15 minutes: anyone's failed or repeated attempts block
-  Android sign-in for everyone until it resets.
+- ~~Pass the phone's address through HomeSync's sign-in proxy
+  (`apps/homesync-backend/src/authProxy.js`), so all phones no longer share one
+  limit of 10 attempts per 15 minutes.~~ The proxy now passes on the forwarding
+  chain and User-Agent; see [validation](VALIDATION.md#homesync-sign-in-limit-per-phone).
+- Narrow which proxies Core's sign-in limiter believes. `TRUSTED_PROXIES`
+  (`homecore/src/rateLimiter.js`) accepts any private address, so a device on
+  the home network can name a new address for every attempt and is never
+  limited, in the browser or on a phone. Trusting only the gateway and the
+  optional Caddy needs a deployment-aware design first.
 - ~~Replace stale Cloud account guidance in Media, Notes, Tasks and Monitor
   Settings with working HOME account links.~~ Their appearance controls and
   Vault's separate master-password controls remain app-owned. Continue the

@@ -65,7 +65,7 @@ export default function NoteListView({ title, filterParams, emptyMessage }) {
 
       {loading ? (
         <div className="loading-state">Loading notes…</div>
-      ) : notes.length === 0 ? (
+      ) : error ? null : notes.length === 0 ? (
         <div className="empty-state">
           <div className="glyph">
             <NoteGlyph size={28} />

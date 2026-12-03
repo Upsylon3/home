@@ -3,6 +3,20 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Missing project and folder links
+
+On 2026-12-03, Windows/Node 26 passed the HomeTasks (10) and HomeNotes (21)
+frontend tests and seven demo API tests. The new demo API test requires 404 for
+unknown projects (task list, create and move) and unknown note folders (note
+list and create). It fails against the old demo API. The Edge demo gate opens
+`tasks/#/projects/9999` and `notes/#/folders/9999` and requires the not-found
+heading, no Add button and a working link back. It then reopens a real project
+and requires zero browser console errors. A separate Edge probe deleted a demo
+project and recorded only the "Getting started" and "All tasks" headings, with
+no "Project not found" flash. The real Tasks and Notes backends are unchanged and
+already return 404 for these IDs. No real-service browser fixture ran for this
+frontend change.
+
 ## Vault copy feedback
 
 On 2026-12-03, Windows/Node 26 passed 34 HomeVault tests (`npm test --workspace=apps/homevault`).

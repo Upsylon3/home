@@ -1,10 +1,37 @@
-import { useParams, useOutletContext } from "react-router-dom";
+import { Link, useParams, useOutletContext } from "react-router-dom";
 import NoteListView from "../components/NoteListView.jsx";
 
 export default function FolderView() {
   const { folderId } = useParams();
-  const { folders } = useOutletContext();
+  const { folders, foldersStatus } = useOutletContext();
   const folder = folders.find((f) => String(f.id) === folderId);
+
+  // Wait for the folder list, so a missing folder is never requested from the server.
+  if (foldersStatus === "loading") {
+    return (
+      <main className="page">
+        <div className="loading-state">Loading notes…</div>
+      </main>
+    );
+  }
+
+  // A deleted folder or a mistyped link: say so instead of showing an empty folder
+  // that the server would refuse to list.
+  if (foldersStatus === "ready" && !folder) {
+    return (
+      <main className="page">
+        <div className="page-header">
+          <h1 className="page-title">Folder not found</h1>
+        </div>
+        <div className="empty-state">
+          <p>This folder was deleted, or the link is wrong.</p>
+          <p>
+            <Link to="/">Back to all notes</Link>
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <NoteListView

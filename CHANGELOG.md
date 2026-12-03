@@ -75,6 +75,12 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Show "Project not found" in HomeTasks and "Folder not found" in HomeNotes for
+  deleted or mistyped links, with a link back and no Add form, instead of an
+  empty, usable-looking view. These pages wait for the project or folder list and
+  no longer request a missing ID. Deleting a project no longer flashes the
+  not-found page. The browser demo now refuses unknown projects and note folders
+  with 404, like the real backends.
 - Show the result of every HomeVault copy. Item copies now say "copied" or why
   copying failed, instead of failing silently. They get the same best-effort
   30-second clipboard clear as the recovery key, restarted by each new copy. Copy

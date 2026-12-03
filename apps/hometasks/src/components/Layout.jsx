@@ -16,6 +16,9 @@ const linkClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
 export default function Layout({ user, onLogout }) {
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
+  // "loading" until the first project list arrives, so pages never mistake "not loaded yet" for
+  // "no such project". A later failed refresh keeps the last good list "ready".
+  const [projectsStatus, setProjectsStatus] = useState("loading");
   const [summary, setSummary] = useState({ open: 0, overdue: 0, dueToday: 0 });
   const [today, setToday] = useState(todayString);
   const [error, setError] = useState("");
@@ -28,11 +31,13 @@ export default function Layout({ user, onLogout }) {
     try {
       const [projectsResult, summaryResult] = await Promise.all([api.projects.list(), api.summary(todayString())]);
       setProjects(projectsResult.data.projects);
+      setProjectsStatus("ready");
       setSummary(summaryResult.data);
       setToday(todayString());
       setError("");
     } catch (err) {
       setError(err.message);
+      setProjectsStatus((current) => (current === "ready" ? current : "failed"));
     }
   }, []);
 
@@ -177,7 +182,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         )}
 
-        <Outlet context={{ user, projects, summary, today, reloadSidebar }} />
+        <Outlet context={{ user, projects, projectsStatus, summary, today, reloadSidebar }} />
       </div>
 
       <nav className="bottom-nav">

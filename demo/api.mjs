@@ -210,9 +210,11 @@ async function route(s, request, base) {
   if (p.startsWith('/homenotes/notes')) {
     const [, , , id, action, subId, subAction] = p.split('/');
     if (!id || id === 'trash') {
-      if (method === 'POST') { valid(body.title || 'Untitled'); return json({ note: clean(create(s.notes, { title: 'Untitled', content: '', folderId: null, tags: [], attachments: [], isFavorite: false, deletedAt: null, versions: [] })) }, 201); }
+      // Like homenotes-backend: a folder that does not exist is a 404, not an empty folder.
+      const folderMustExist = folderId => { if (folderId != null && folderId !== '' && !s.noteFolders.some(f => match(f.id, folderId))) fail('Folder not found.', 404); };
+      if (method === 'POST') { valid(body.title || 'Untitled'); folderMustExist(body.folderId); return json({ note: clean(create(s.notes, { title: 'Untitled', content: '', folderId: null, tags: [], attachments: [], isFavorite: false, deletedAt: null, versions: [] })) }, 201); }
       let notes = s.notes.filter(n => id === 'trash' ? !!n.deletedAt : active(n));
-      if (q.has('folderId')) notes = notes.filter(n => match(n.folderId, q.get('folderId')));
+      if (q.has('folderId')) { folderMustExist(q.get('folderId')); notes = notes.filter(n => match(n.folderId, q.get('folderId'))); }
       if (q.get('favorite') === 'true' || q.get('favorites') === 'true') notes = notes.filter(n => n.isFavorite);
       if (q.get('tag')) notes = notes.filter(n => n.tags.includes(q.get('tag')));
       if (q.get('search')) notes = notes.filter(n => (n.title + n.content).toLowerCase().includes(q.get('search').toLowerCase()));
@@ -271,11 +273,13 @@ async function route(s, request, base) {
   }
   if (p.startsWith('/hometasks/tasks')) {
     const [, , , id, action] = p.split('/');
+    // Like hometasks-backend: a project that does not exist is a 404, never an orphaned task.
+    const projectMustExist = projectId => { if (projectId != null && !s.projects.some(row => match(row.id, projectId))) fail('Project not found.', 404); };
     if (!id) {
-      if (method === 'POST') { valid(body.title, 'Title'); return json({ task: create(s.tasks, { notes: '', priority: 'none', dueDate: null, repeat: 'none', projectId: null, isDone: false, completedAt: null, reminderAt: null, reminderState: null }) }, 201); }
+      if (method === 'POST') { valid(body.title, 'Title'); projectMustExist(body.projectId); return json({ task: create(s.tasks, { notes: '', priority: 'none', dueDate: null, repeat: 'none', projectId: null, isDone: false, completedAt: null, reminderAt: null, reminderState: null }) }, 201); }
       let tasks = s.tasks.filter(t => q.get('status') === 'all' || t.isDone === (q.get('status') === 'done'));
       if (q.get('scope') === 'assigned') tasks = []; // One simulated account; no real sharing in the demo.
-      if (q.has('projectId')) tasks = tasks.filter(t => match(t.projectId, q.get('projectId')));
+      if (q.has('projectId')) { projectMustExist(q.get('projectId')); tasks = tasks.filter(t => match(t.projectId, q.get('projectId'))); }
       const today = q.get('today'), due = q.get('due');
       if (due) tasks = tasks.filter(t => due === 'none' ? !t.dueDate : t.dueDate && (due === 'overdue' ? t.dueDate < today : due === 'today' ? t.dueDate === today : t.dueDate > today));
       if (q.get('search')) tasks = tasks.filter(t => (t.title + t.notes).toLowerCase().includes(q.get('search').toLowerCase()));
@@ -291,7 +295,7 @@ async function route(s, request, base) {
       }
       task.isDone = true; task.completedAt = now;
     } else if (action === 'reopen') { task.isDone = false; task.completedAt = null; }
-    else if (method === 'PATCH') { for (const f of ['title', 'notes', 'priority', 'dueDate', 'repeat', 'projectId']) if (body[f] !== undefined) task[f] = body[f]; }
+    else if (method === 'PATCH') { projectMustExist(body.projectId); for (const f of ['title', 'notes', 'priority', 'dueDate', 'repeat', 'projectId']) if (body[f] !== undefined) task[f] = body[f]; }
     if (write) { task.updatedAt = now; event('task.updated'); }
     return json({ task, next });
   }

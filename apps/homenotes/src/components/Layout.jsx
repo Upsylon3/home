@@ -9,6 +9,9 @@ import FolderTree from "./FolderTree.jsx";
 export default function Layout({ user, onLogout }) {
   const navigate = useNavigate();
   const [folders, setFolders] = useState([]);
+  // "loading" until the first folder list arrives, so pages never mistake "not loaded yet" for
+  // "no such folder". A later failed refresh keeps the last good list "ready".
+  const [foldersStatus, setFoldersStatus] = useState("loading");
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [error, setError] = useState("");
@@ -17,8 +20,10 @@ export default function Layout({ user, onLogout }) {
     try {
       const { data } = await api.folders.all();
       setFolders(data.folders);
+      setFoldersStatus("ready");
     } catch (err) {
       setError(err.message);
+      setFoldersStatus((current) => (current === "ready" ? current : "failed"));
     }
   }, []);
 
@@ -151,7 +156,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         )}
 
-        <Outlet context={{ user, folders, reloadFolders: loadFolders }} />
+        <Outlet context={{ user, folders, foldersStatus, reloadFolders: loadFolders }} />
       </div>
 
       <nav className="bottom-nav">

@@ -30,7 +30,7 @@ const EMPTY_MESSAGES = {
 
 export default function Tasks({ view }) {
   // Shared by Layout.jsx through <Outlet context>.
-  const { user, projects, summary, today, reloadSidebar } = useOutletContext();
+  const { user, projects, projectsStatus, summary, today, reloadSidebar } = useOutletContext();
   const { projectId } = useParams(); // only present on the project view
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,6 +58,12 @@ export default function Tasks({ view }) {
   }
 
   const project = view === "project" ? projects.find((p) => String(p.id) === projectId) : null;
+  // A deleted project or a mistyped link: once the list has loaded, say so instead of
+  // showing an empty project whose Add form the server would refuse.
+  const missingProject = view === "project" && projectsStatus === "ready" && !project;
+  // Project views wait for the project list, and never ask the server about a project it does not have.
+  // Other views always "go", so the project list arriving does not reload them.
+  const projectGate = view !== "project" ? "go" : projectsStatus === "loading" ? "wait" : missingProject ? "missing" : "go";
   const showSearch = view === "assigned" || view === "all" || view === "done" || view === "project";
 
   // Switching views starts fresh: show "Loading…", clear the search box.
@@ -98,6 +104,7 @@ export default function Tasks({ view }) {
   useEffect(() => {
     // If the person switches views while a request is in flight, the old
     // answer must not overwrite the new view. `cancelled` guards against that.
+    if (projectGate !== "go") return undefined;
     let cancelled = false;
 
     async function load() {
@@ -134,7 +141,7 @@ export default function Tasks({ view }) {
     return () => {
       cancelled = true;
     };
-  }, [view, projectId, query, today, version]);
+  }, [view, projectId, query, today, version, projectGate]);
 
   // A confirmation message fades away by itself after a few seconds.
   useEffect(() => {
@@ -192,8 +199,9 @@ export default function Tasks({ view }) {
   async function handleDeleteProject() {
     try {
       await api.projects.remove(projectId);
-      await reloadSidebar();
+      // Leave first, so the deleted project's page never flashes "Project not found".
       navigate("/all");
+      await reloadSidebar();
     } catch (err) {
       setError(err.message);
     }
@@ -222,6 +230,7 @@ export default function Tasks({ view }) {
   function renderBody() {
     if (tasks === null) return <p className="loading-state">Loading…</p>;
     if (tasks.length === 0) {
+      if (listError) return null; // the error banner already explains why nothing is listed
       return (
         <div className="empty-state">
           <p>{query ? "No tasks match that search." : EMPTY_MESSAGES[view]}</p>
@@ -323,6 +332,22 @@ export default function Tasks({ view }) {
           </div>
         )}
       </div>
+    );
+  }
+
+  if (missingProject) {
+    return (
+      <main className="page">
+        <div className="page-header">
+          <h1 className="page-title">Project not found</h1>
+        </div>
+        <div className="empty-state">
+          <p>This project was deleted, or the link is wrong. Tasks from a deleted project are kept in All tasks.</p>
+          <p>
+            <Link to="/all">Back to all tasks</Link>
+          </p>
+        </div>
+      </main>
     );
   }
 

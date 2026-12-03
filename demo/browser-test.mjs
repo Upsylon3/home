@@ -154,6 +154,18 @@ try {
     open.onerror = reject;
   }));
   for (const plain of ['dummy-secret-never-real', 'Browser test login', 'home-demo-master-only']) assert.ok(!stored.includes(plain), 'Vault plaintext must not be persisted');
+  // Stale or mistyped project/folder links say so and offer no create controls.
+  await page.goto(origin + 'tasks/#/projects/9999');
+  await page.getByRole('heading', { name: 'Project not found' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Add', exact: true }).count(), 0, 'No Add form for a missing project');
+  await page.getByRole('link', { name: 'Back to all tasks' }).click();
+  await page.getByRole('heading', { name: 'All tasks' }).waitFor();
+  await page.goto(origin + 'tasks/#/projects/4');
+  await page.getByRole('heading', { name: 'Getting started' }).waitFor();
+  await page.goto(origin + 'notes/#/folders/9999');
+  await page.getByRole('heading', { name: 'Folder not found' }).waitFor();
+  await page.getByRole('link', { name: 'Back to all notes' }).click();
+  await page.getByRole('heading', { name: 'All Notes' }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin); await page.locator('h1').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile page must fit viewport');

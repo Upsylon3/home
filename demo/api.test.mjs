@@ -103,3 +103,24 @@ test('media shares Cloud bytes, favorites and albums persist, reset only restore
   await data(state, '/demo/reset', 'POST');
   assert.equal(state.files.length, 2); assert.equal(state.vault, null);
 });
+
+test('unknown projects and folders are 404s, matching the real Tasks and Notes backends', async () => {
+  const state = seed(base);
+  const project = state.projects[0];
+  for (const [path, method, body] of [
+    ['/hometasks/tasks?projectId=9999', 'GET'],
+    ['/hometasks/tasks', 'POST', { title: 'Orphan', projectId: 9999 }],
+    ['/homenotes/notes?folderId=9999', 'GET'],
+    ['/homenotes/notes', 'POST', { folderId: 9999 }]
+  ]) {
+    const res = await call(state, path, method, body);
+    assert.equal(res.status, 404, `${method} ${path}`);
+  }
+  const task = state.tasks[0];
+  assert.equal((await call(state, `/hometasks/tasks/${task.id}`, 'PATCH', { projectId: 9999 })).status, 404);
+  assert.equal(task.projectId, project.id, 'a refused move leaves the task where it was');
+  assert.equal(state.tasks.some(t => t.title === 'Orphan'), false, 'a refused create stores nothing');
+  assert.equal((await data(state, `/hometasks/tasks?projectId=${project.id}`)).tasks.length, 1);
+  await data(state, `/hometasks/tasks/${task.id}`, 'PATCH', { projectId: null });
+  await data(state, '/hometasks/tasks', 'POST', { title: 'Loose task', projectId: null });
+});

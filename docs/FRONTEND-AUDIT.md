@@ -42,12 +42,13 @@ misleading state or a large usability cost; **low** = polish.
 |---|---|---|---|---|
 | 1 | high | all | Narrow-screen overflow from `1fr` grid tracks | Fixed ([#134](https://github.com/Upsylon3/home/pull/134)) |
 | 2 | high | Vault | Item copy buttons give no feedback and never clear the clipboard | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
-| 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Open |
+| 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Open |
 | 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Open |
 | 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
-| 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Open |
+| 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
+| 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Open |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -81,15 +82,22 @@ disabled for empty fields. The recovery-key copies in Setup and Settings now
 show failures too. Listed in the Vault review handoff in
 [VALIDATION.md](VALIDATION.md#vault-review).
 
-#### 3. Stale project or folder links look valid
+#### 3. Stale project or folder links look valid (fixed)
 
-*Reproduce:* `tasks/#/projects/9999` shows a "Project" heading with a working
-Add form. `notes/#/folders/9999` shows "Folder: No notes in this folder yet". The
-same happens for a bookmark to a deleted project or folder. Against the real
-backend, adding a task there fails with "Project not found."
+*Reproduce (before the fix):* `tasks/#/projects/9999` showed a "Project" heading
+with a working Add form. `notes/#/folders/9999` showed "Folder: No notes in this
+folder yet". The same happened for a bookmark to a deleted project or folder.
+Against the real backends, the list request returned 404, so the error banner and
+the empty-state text both showed.
 
-*Accept when:* once the lists have loaded, an unknown ID shows "Project not found" or
-"Folder not found" with a link back, and no create controls. Tests cover both apps.
+*Fix:* the Tasks and Notes layouts now report whether their project or folder list
+is loading, ready or failed. A project or folder page waits for that list. Once
+the list is ready, an unknown ID shows "Project not found" or "Folder not found",
+with a link back to all tasks or all notes. It shows no Add form and sends no
+request for the missing ID. If the list cannot load, the page still asks the
+server, as before. A list error no longer also says the list is empty. Deleting
+a project leaves its page before the sidebar refreshes, so "not found" never
+flashes.
 
 #### 4. Cloud phone layout
 
@@ -115,11 +123,12 @@ reaches a sign-in form with no way to create an account or open HOME. This is pa
 of roadmap §3's registration/login audit, which also covers the duplicated HOME
 and Cloud `Register.jsx`.
 
-#### 7. Demo API fidelity
+#### 7. Demo API fidelity (fixed)
 
-`demo/api.mjs` accepts task creation with a nonexistent `projectId`; the real
-backend checks ownership and returns 404. Fix it together with #3 so the demo
-shows the real error path.
+`demo/api.mjs` accepted a task with a nonexistent `projectId` and listed an unknown
+note folder as empty. Like the real backends, it now returns 404 for unknown
+projects (task create, move and list) and unknown note folders (note create and
+list).
 
 #### 8. Unstyled Vault text areas (fixed)
 
@@ -127,3 +136,13 @@ Found while fixing #2. Vault styled `.field input` but not `.field textarea`, so
 the Notes field on logins and cards and the body of note items used the
 browser's default white box in the dark theme, narrower than the other fields.
 They now share the input styling and resize vertically.
+
+#### 9. Notes folder management has no UI
+
+Found while fixing #3. The Notes sidebar can create folders, and `api.folders`
+supports rename, move and delete (delete trashes the folder's notes and reports
+how many). No frontend code calls those three. A folder made by mistake cannot be
+renamed or removed without the API. *Accept when:* a folder can be renamed, moved
+and deleted from the Notes UI. Deleting must confirm how many notes go to Trash,
+using the existing `force` flow. Tests must cover the real backend's refusal
+cases, such as moving a folder inside itself.

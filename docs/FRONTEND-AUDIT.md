@@ -43,12 +43,13 @@ misleading state or a large usability cost; **low** = polish.
 | 1 | high | all | Narrow-screen overflow from `1fr` grid tracks | Fixed ([#134](https://github.com/Upsylon3/home/pull/134)) |
 | 2 | high | Vault | Item copy buttons give no feedback and never clear the clipboard | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
-| 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Open |
+| 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Fixed ([#137](https://github.com/Upsylon3/home/pull/137)) |
 | 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Open |
 | 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Open |
+| 10 | high | Media, Notes, Tasks, Monitor, HOME | No way to sign out of this device on phones | Open |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -99,15 +100,18 @@ server, as before. A list error no longer also says the list is empty. Deleting
 a project leaves its page before the sidebar refreshes, so "not found" never
 flashes.
 
-#### 4. Cloud phone layout
+#### 4. Cloud phone layout (fixed)
 
-*Reproduce:* 390px, `cloud/`. The theme, account, preferences, storage-activity and
-sign-out buttons stack above "Your files". Media, Notes, Tasks and Monitor use a
-bottom tab bar and keep the content first.
+*Reproduce (before the fix):* 390px, `cloud/`. The theme, account, preferences,
+storage-activity and sign-out buttons stacked above "Your files", which started
+about 460px down the page (624px with the demo banner).
 
-*Accept when:* the file list is the first content on phones, and the secondary actions stay
-reachable through a compact bar or menu that matches the shared shell pattern. The
-existing folder-upload and account-link browser checks keep passing.
+*Fix:* below 720px, Cloud hides its sidebar. `PhoneShell.jsx` adds a slim top bar
+(brand and theme) and a bottom tab bar: Files, Settings, and Storage for
+administrators. The Settings page now holds storage use, the HOME account link
+and **Sign out** on every screen size. The Dashboard and Settings sign-outs share
+`signOut.js`, so the upload queue can still cancel a sign-out. The desktop
+sidebar is unchanged.
 
 #### 5. Bare "Not found." pages
 
@@ -146,3 +150,14 @@ renamed or removed without the API. *Accept when:* a folder can be renamed, move
 and deleted from the Notes UI. Deleting must confirm how many notes go to Trash,
 using the existing `force` flow. Tests must cover the real backend's refusal
 cases, such as moving a folder inside itself.
+
+#### 10. No sign-out on phones
+
+Found while fixing #4. Media, Notes, Tasks and Monitor put **Sign out** only in the
+sidebar, which they hide below 760px. Their phone top bar and bottom bar offer
+none, and neither do their Settings pages. HOME's phone layout offers only "Sign
+out of every device" in Settings. A probe at 390px counted zero visible sign-out
+controls on each app's home and Settings routes; Vault was not unlocked in that
+probe. Cloud is fixed by #4. *Accept when:* every app has a visible **Sign out**
+(this device) on phones. Settings is the natural place, and Notes must keep its
+unsaved-changes guard. The demo gate must check each app at 390px.

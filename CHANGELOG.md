@@ -75,6 +75,10 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Put files first in HomeCloud on phones. Below 720px the sidebar gives way to a
+  slim top bar and a bottom tab bar (Files, Settings, Storage for administrators),
+  like the other apps. The Settings page now shows storage use and Sign out on
+  every screen size. The desktop layout is unchanged.
 - Show "Project not found" in HomeTasks and "Folder not found" in HomeNotes for
   deleted or mistyped links, with a link back and no Add form, instead of an
   empty, usable-looking view. These pages wait for the project or folder list and

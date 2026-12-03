@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { homeAccountUrl } from "../accountNavigation.js";
 import StorageActivity from "../components/StorageActivity.jsx";
+import PhoneShell from "../components/PhoneShell.jsx";
 
 // Preserve the administrator-only storage audit and /cloud/admin bookmark.
 export default function Admin({ user }) {
@@ -12,6 +13,7 @@ export default function Admin({ user }) {
       <Link className="btn btn-ghost" to="/" style={{ textAlign: "center", textDecoration: "none" }}>← Back to files</Link>
     </aside>
     <main className="main">
+      <PhoneShell admin />
       <div className="main-header"><h1>Storage activity</h1></div>
       <section className="auth-card" style={{ maxWidth: 420, marginBottom: 24 }} aria-labelledby="cloud-admin-heading">
         <h2 id="cloud-admin-heading" className="auth-title" style={{ fontSize: 16 }}>Account administration moved to HOME</h2>

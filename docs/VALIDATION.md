@@ -3,6 +3,19 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Cloud phone shell
+
+On 2026-12-03, Windows/Node 26 built HomeCloud and passed its tests (6). The Edge
+demo gate, at 390×844, requires Cloud's sidebar to be hidden and "Your files" to
+start within 360px. It then follows the bottom bar to Settings, requires a
+visible Sign out, and returns. At 1440px it requires the sidebar back and the
+bottom bar hidden. The gate fails on the previous stylesheet ("Cloud hides its
+sidebar on phones"). Two real-service Edge fixtures also passed with disposable
+data. `apps/homecloud/test-support/folder-browser.cjs` covers folder upload,
+retry, the settings link and the 390px fit. `apps/home/test-support/account-browser.cjs`
+covers HOME accounts and the Cloud preferences heading. Phone and desktop layouts
+were inspected by screenshot in the app's browser pane. No physical phone was used.
+
 ## Missing project and folder links
 
 On 2026-12-03, Windows/Node 26 passed the HomeTasks (10) and HomeNotes (21)

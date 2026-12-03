@@ -176,7 +176,19 @@ try {
     await page.goto(origin + route); await page.locator('h1').first().waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${route} must fit a 390px viewport`);
   }
+  // Cloud on phones: files first, the sidebar's destinations (including Sign out) one tap away.
+  await page.goto(origin + 'cloud/'); await page.getByRole('heading', { name: 'Your files' }).waitFor();
+  assert.equal(await page.locator('.dashboard > .sidebar').isVisible(), false, 'Cloud hides its sidebar on phones');
+  const cloudNav = page.getByRole('navigation', { name: 'HomeCloud sections' });
+  assert.ok(await page.getByRole('heading', { name: 'Your files' }).evaluate(h => h.getBoundingClientRect().top) < 360, 'Files come before secondary actions');
+  await cloudNav.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('heading', { name: 'Cloud preferences' }).waitFor();
+  assert.ok(await page.getByRole('button', { name: 'Sign out', exact: true }).isVisible(), 'Sign out is reachable on phones');
+  await cloudNav.getByRole('link', { name: 'Files' }).click();
+  await page.getByRole('heading', { name: 'Your files' }).waitFor();
   await page.setViewportSize({ width: 1440, height: 960 });
+  assert.equal(await cloudNav.isVisible(), false, 'Cloud keeps its sidebar on desktop');
+  assert.ok(await page.locator('.dashboard > .sidebar').isVisible());
   await page.screenshot({ path: 'demo-desktop.png', fullPage: true });
   const fresh = await browser.newContext(); const freshPage = await fresh.newPage();
   await freshPage.goto(origin + 'vault/'); await freshPage.getByRole('heading', { name: 'Create your vault' }).waitFor();

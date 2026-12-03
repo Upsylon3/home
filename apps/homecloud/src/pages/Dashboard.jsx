@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, setToken } from "../api.js";
+import { api } from "../api.js";
+import { signOut } from "../signOut.js";
 import { homeAccountUrl } from "../accountNavigation.js";
 import StorageGauge from "../components/StorageGauge.jsx";
 import ActivityLED from "../components/ActivityLED.jsx";
@@ -11,6 +12,7 @@ import MoveDialog from "../components/MoveDialog.jsx";
 import Breadcrumb from "../components/Breadcrumb.jsx";
 import FolderGrid from "../components/FolderGrid.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import PhoneShell from "../components/PhoneShell.jsx";
 import { formatBytes, formatDate } from "../utils.js";
 
 const selectStyle = {
@@ -112,10 +114,7 @@ export default function Dashboard({ user, onLogout }) {
   }
 
   function handleLogout() {
-    if (!window.dispatchEvent(new Event('homecloud:before-logout', { cancelable: true }))) return;
-    setToken(null);
-    onLogout();
-    navigate("/login");
+    signOut(onLogout, navigate);
   }
 
   function handleUploaded(file) {
@@ -394,6 +393,7 @@ export default function Dashboard({ user, onLogout }) {
       </aside>
 
       <main className="main">
+        <PhoneShell admin={me?.role === "admin"} />
         <div className="main-header">
           <h1>Your files</h1>
           <span className="count">

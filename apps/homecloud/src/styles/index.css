@@ -521,3 +521,82 @@ a:focus-visible {
   border-color: color-mix(in srgb, var(--amber) 40%, transparent);
   color: var(--amber);
 }
+
+/* ---------- Phone shell ----------
+   Below 720px the files come first: the sidebar is hidden, PhoneShell.jsx adds a
+   slim top bar (brand, theme) and a bottom tab bar (Files, Settings, Storage for
+   administrators), matching the bottom bar of Media, Notes, Tasks and Monitor.
+   Storage use, the HOME account link and Sign out live on the Settings page. */
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.phone-topbar,
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .dashboard > .sidebar {
+    display: none;
+  }
+
+  .main {
+    padding: 16px 18px calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .phone-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .phone-topbar .sidebar-brand {
+    margin-bottom: 0;
+  }
+
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    z-index: 10;
+  }
+
+  .bottom-nav-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .bottom-nav-item.active {
+    color: var(--amber);
+  }
+}

@@ -150,6 +150,12 @@ try {
   await page.goto(origin); await page.locator('h1').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile page must fit viewport');
   await page.screenshot({ path: 'demo-mobile.png', fullPage: true });
+  // Every app shell must fit too; long note excerpts and the file table once widened a `1fr` grid track.
+  for (const route of ['#/apps', '#/search', '#/settings', 'cloud/', 'cloud/#/settings', 'media/', 'media/#/albums',
+    'notes/', 'notes/#/favorites', 'notes/#/templates', 'notes/#/trash', 'tasks/', 'tasks/#/all', 'tasks/#/upcoming', 'monitor/', 'vault/']) {
+    await page.goto(origin + route); await page.locator('h1').first().waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${route} must fit a 390px viewport`);
+  }
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.screenshot({ path: 'demo-desktop.png', fullPage: true });
   const fresh = await browser.newContext(); const freshPage = await fresh.newPage();

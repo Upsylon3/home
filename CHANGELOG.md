@@ -75,6 +75,11 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Keep every app shell within narrow screens. A `1fr` grid track grew to fit
+  nowrap content, so the Cloud file table and long Notes excerpts widened pages
+  to 690–1040px at 390px and clipped Cloud's sidebar under phone emulation. The
+  demo browser gate now checks 16 routes across all apps at 390px. The first
+  [frontend audit](docs/FRONTEND-AUDIT.md) pass records the remaining findings.
 - Back up in-place Android media edits even when MediaStore keeps the same ID.
   Confirmed revisions skip unchanged files. Files without a confirmed revision
   are hashed locally, and changed content follows the whole-file retry path.

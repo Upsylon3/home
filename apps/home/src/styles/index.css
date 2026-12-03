@@ -176,7 +176,7 @@ a:focus-visible {
 
 .shell {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   min-height: 100%;
 }
 
@@ -257,7 +257,7 @@ a:focus-visible {
    the block positioned earlier in the file.) */
 @media (max-width: 760px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
     display: none;

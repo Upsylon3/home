@@ -3,6 +3,17 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Narrow-screen app shells
+
+On 2026-12-03, Windows/Node 26 with Edge ran `npm run build:demo` and
+`DEMO_BROWSER_CHANNEL=msedge npm run test:demo:browser`. The gate now loads 16
+routes across HOME, Cloud, Media, Notes, Tasks, Monitor and Vault at 390×844 and
+requires `scrollWidth <= innerWidth + 1`. With the old stylesheets it failed at
+`cloud/#/settings`; with `minmax(0, 1fr)` shells it passed. Before the fix, a probe
+measured Cloud at 690px and Notes at 1040px. This is a desktop-mode Playwright
+check of the demo build. Phone emulation and physical phones were inspected only
+by screenshot in the app's browser pane.
+
 ## HomeSync constraint diagnostics
 
 Eight JVM tests in `ConstraintDiagnosticsTest` cover the following: unmet Wi-Fi,

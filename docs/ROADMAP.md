@@ -73,14 +73,16 @@ authentication authorities.
 
 ### 4. Frontend completion and UX consistency audit
 
-- Inspect every frontend route, visible control, placeholder, disabled action,
-  unfinished workflow, dead navigation target, error/empty/loading state,
-  mobile layout and settings screen. Classify each as implemented, intentionally
-  minimal, incomplete, broken or aspirational; verify with source and tests.
-- Produce a prioritized issue inventory with reproduction, owning app,
-  acceptance criteria and dependencies. Do not confuse a placeholder input
-  attribute with an unfinished feature, or reopen completed features.
-- Fix confirmed dead ends and high-impact incomplete journeys in focused PRs;
+- ~~Pass 1: routes, navigation targets, placeholders, disabled actions,
+  confirmations, 390px layout and unknown-ID routes, with a prioritized
+  inventory.~~ See [FRONTEND-AUDIT.md](FRONTEND-AUDIT.md).
+- Pass 2: dialog/modal flows, keyboard and screen-reader journeys, unlocked
+  Vault screens and real-backend error/empty/loading states. Classify each as
+  implemented, intentionally minimal, incomplete, broken or aspirational, and
+  verify with source and tests. Do not confuse a placeholder input attribute
+  with an unfinished feature, or reopen completed features.
+- Fix the open [inventory findings](FRONTEND-AUDIT.md#findings) and later
+  confirmed dead ends in focused PRs;
   use the shared design system and preserve app-specific capabilities.
 - Update API/architecture/security docs, validation evidence, roadmap and
   changelog as each slice lands. Never claim APK/device or browser validation

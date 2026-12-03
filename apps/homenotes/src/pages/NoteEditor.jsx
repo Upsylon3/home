@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useBeforeUnload, useBlocker, useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { Link, useBeforeUnload, useBlocker, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { createNoteSaveQueue } from '../noteSaveQueue.js';
 import { renderMarkdownToSafeHtml } from "../markdown.js";
-import { api } from "../api.js";
+import { api, canRetry } from "../api.js";
 import { folderOptions } from "../folders.js";
 import { StarGlyph, TrashGlyph, PaperclipGlyph, HistoryGlyph, FolderGlyph, TagGlyph } from "../components/icons.jsx";
 
@@ -43,6 +43,7 @@ function Editor({ noteId }) {
   const [templateName, setTemplateName] = useState('');
   const [creatingTemplate, setCreatingTemplate] = useState(false);
   const [templateNotice, setTemplateNotice] = useState('');
+  const [loadFailure, setLoadFailure] = useState(null); // { missing, retryable } after a failed load
 
   const latest = useRef({ title: "", content: "" });
   const loadGeneration = useRef(0);
@@ -68,6 +69,7 @@ function Editor({ noteId }) {
   const loadNote = useCallback(async (metadataOnly = false) => {
     const generation = ++loadGeneration.current;
     setError("");
+    setLoadFailure(null);
     try {
       const { data } = await api.notes.get(noteId);
       if (generation !== loadGeneration.current) return;
@@ -78,7 +80,9 @@ function Editor({ noteId }) {
       setTags(data.note.tags);
       latest.current = { title: data.note.title, content: data.note.content };
     } catch (err) {
-      if (generation === loadGeneration.current) setError(err.message);
+      if (generation !== loadGeneration.current) return;
+      setError(err.message);
+      setLoadFailure({ missing: err.status === 404, retryable: canRetry(err) });
     }
   }, [noteId]);
 
@@ -217,7 +221,27 @@ function Editor({ noteId }) {
   }
 
   if (!note) {
-    return error ? <div className="loading-state"><p role="alert">{error}</p><button className="btn btn-ghost" onClick={() => loadNote()}>Retry loading note</button></div> : <div className="loading-state">Loading note…</div>;
+    if (!loadFailure) return <div className="loading-state">Loading note…</div>;
+    // A 404 is a deleted note or a wrong link: retrying cannot help, so say so and
+    // offer the way back. Retry is only for network and server failures.
+    return (
+      <main className="page">
+        <div className="page-header">
+          <h1 className="page-title">{loadFailure.missing ? "Note not found" : "Couldn't open this note"}</h1>
+        </div>
+        <div className="empty-state">
+          {loadFailure.missing ? <p>This note was deleted, or the link is wrong.</p> : <p role="alert">{error}</p>}
+          {loadFailure.retryable && (
+            <p>
+              <button className="btn btn-ghost" onClick={() => loadNote()}>Retry loading note</button>
+            </p>
+          )}
+          <p>
+            <Link to="/">Back to all notes</Link>
+          </p>
+        </div>
+      </main>
+    );
   }
 
   const saveLabel = { idle: "", pending: "Unsaved changes", saving: "Saving…", saved: "Saved", error: "Couldn't save" }[saveState];

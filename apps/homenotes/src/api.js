@@ -39,6 +39,13 @@ async function request(path, options = {}) {
   return { data, res };
 }
 
+// A failed load is worth retrying only when the network or the server failed
+// (no HTTP status, or 5xx). A 4xx answer, such as 404 for a deleted item, will
+// be the same next time, so pages offer a way back instead.
+export function canRetry(err) {
+  return err?.status === undefined || err.status >= 500;
+}
+
 function qs(params = {}) {
   const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""));
   const s = new URLSearchParams(clean).toString();

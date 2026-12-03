@@ -33,10 +33,18 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const message = (data && data.error) || `Request failed (${res.status}).`;
-    throw new Error(message);
+    // Keep the status: a 404 album page says "not found" instead of offering a retry.
+    throw Object.assign(new Error(message), { status: res.status, data });
   }
 
   return { data, res };
+}
+
+// A failed load is worth retrying only when the network or the server failed
+// (no HTTP status, or 5xx). A 4xx answer, such as 404 for a deleted item, will
+// be the same next time, so pages offer a way back instead.
+export function canRetry(err) {
+  return err?.status === undefined || err.status >= 500;
 }
 
 // Plain <img src="..."> can't attach an Authorization header, and putting

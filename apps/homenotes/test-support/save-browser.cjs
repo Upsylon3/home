@@ -39,6 +39,9 @@ async function main() {
     console.log('PASS: real-service folder move, refused rename clash, rename, and delete with exact Trash count.');
     await verifyPhoneFolders(browser, `http://127.0.0.1:${proxy.address().port}/`, { token: owner.token, notePattern: '**/notes/notes/*' });
     console.log('PASS: real-service phone folders: list, open, create nested, new note in a folder, back up, delete.');
+    const { verifyMissingNote } = await import('./missing-journey.mjs');
+    await verifyMissingNote(browser, `http://127.0.0.1:${proxy.address().port}/`, { token: owner.token, route: path => `notes${path}` });
+    console.log('PASS: real-service missing note: 404 page without retry, retry after 503 and network failure, 403 without retry.');
     console.log('PASS: real-service personal templates, immediate-edit snapshot, persisted list, independent note/title/content/tags and template deletion.');
     console.log('PASS: production Notes BrowserRouter, real Core/Cloud/Notes, immediate navigation/save, failed-save retention/retry, explicit discard and reload guard.');
   } finally {

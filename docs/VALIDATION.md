@@ -20,6 +20,22 @@ It allows only the two expected 409 console entries. The desktop folder page,
 the Delete dialog and the 390px Move dialog were inspected by screenshot. Phone
 access to folders followed in audit #12 (below).
 
+## Missing notes and albums
+
+On 2026-12-03, Windows/Node 26 passed the HomeNotes frontend tests (28) and the
+HomeMedia frontend tests (11). New tests cover a 404 keeping its status and
+`canRetry` for 404, 403, 5xx and network failures. The new Edge journeys
+`apps/homenotes/test-support/missing-journey.mjs` and
+`apps/homemedia/test-support/missing-journey.mjs` each open a missing item and
+expect the not-found page, with no Retry. They then inject a 503 and a network
+failure into the page's `fetch`, expect Retry, clear the fault and retry into the
+real 404. They also inject a 403 and expect no Retry. Both passed in the demo
+gate and against real Core/Cloud/Notes (`apps/homenotes/test-support/save-browser.cjs`)
+and Core/Cloud/Media (`apps/homemedia/test-support/poster-browser.cjs`) with
+disposable data. Only real 404 console entries are allowed. With the old source,
+the demo gate fails at "Note not found", and the album journey alone fails at
+"Album not found". Both 404 pages were inspected at 375px.
+
 ## Notes folders on phones
 
 On 2026-12-03, Windows/Node 26 passed the HomeNotes frontend tests (27, including

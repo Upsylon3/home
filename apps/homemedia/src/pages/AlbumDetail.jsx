@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { api, canRetry } from "../api.js";
 import PhotoGrid from "../components/PhotoGrid.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import Modal from "../components/Modal.jsx";
@@ -100,6 +100,7 @@ export default function AlbumDetail() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadFailure, setLoadFailure] = useState(null); // { missing, retryable } after a failed load
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [showPicker, setShowPicker] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -108,16 +109,19 @@ export default function AlbumDetail() {
   async function load() {
     setLoading(true);
     setError("");
+    setLoadFailure(null);
     try {
-      const [{ data: albumData }, { data: libraryData }] = await Promise.all([
-        api.albums.get(albumId),
-        api.library({ albumId })
-      ]);
-      setAlbum(albumData.album);
-      setNameDraft(albumData.album.name);
-      setFiles(libraryData.files);
+      // The album's own answer decides the page: a missing album is "not found"
+      // even if its photo list failed for another reason.
+      const [albumResult, libraryResult] = await Promise.allSettled([api.albums.get(albumId), api.library({ albumId })]);
+      if (albumResult.status === "rejected") throw albumResult.reason;
+      if (libraryResult.status === "rejected") throw libraryResult.reason;
+      setAlbum(albumResult.value.data.album);
+      setNameDraft(albumResult.value.data.album.name);
+      setFiles(libraryResult.value.data.files);
     } catch (err) {
       setError(err.message);
+      setLoadFailure({ missing: err.status === 404, retryable: canRetry(err) });
     } finally {
       setLoading(false);
     }
@@ -177,7 +181,33 @@ export default function AlbumDetail() {
   }
 
   if (loading) return <div className="loading-state">Loading album…</div>;
-  if (!album) return <div className="error-banner">{error || "Album not found."}</div>;
+  if (!album) {
+    // A 404 is a deleted album or a wrong link: retrying cannot help, so say so and
+    // offer the way back. Retry is only for network and server failures.
+    const missing = loadFailure?.missing;
+    return (
+      <main className="page">
+        <div className="page-header">
+          <h1 className="page-title">{missing ? "Album not found" : "Couldn't open this album"}</h1>
+        </div>
+        <div className="empty-state">
+          {missing ? (
+            <p>This album was deleted, or the link is wrong. Deleting an album keeps its photos and videos in your library.</p>
+          ) : (
+            <p role="alert">{error}</p>
+          )}
+          {loadFailure?.retryable && (
+            <p>
+              <button className="btn btn-ghost" onClick={load}>Retry loading album</button>
+            </p>
+          )}
+          <p>
+            <Link to="/albums">Back to albums</Link>
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="page">

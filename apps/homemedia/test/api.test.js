@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, getToken, setToken, fetchImageBlob, uploadMedia } from '../src/api.js';
+import { api, getToken, setToken, fetchImageBlob, uploadMedia, canRetry } from '../src/api.js';
 
 const app = import.meta.url.split('/').at(-3);
 function fixture(t) {
@@ -77,4 +77,16 @@ for (const replaced of [false, true]) test(`XHR upload 401 respects session repl
   assert.equal(xhr.authorization, 'Bearer upload-test-session');
   assert.equal(getToken(), replaced ? 'replacement-test-session' : null);
   assert.deepEqual(events, replaced ? [] : ['homemedia:session-expired']);
+});
+
+test('a missing album keeps its 404, so the page says not found instead of offering a retry', async t => {
+  fixture(t);
+  t.mock.method(globalThis, 'fetch', async () => new Response('{"error":"Album not found."}', { status: 404, headers: { 'Content-Type': 'application/json' } }));
+  const missing = await api.albums.get(404404).catch(err => err);
+  assert.equal(missing.message, 'Album not found.');
+  assert.equal(missing.status, 404);
+  assert.deepEqual(missing.data, { error: 'Album not found.' });
+  assert.equal(canRetry(missing), false);
+  assert.equal(canRetry(Object.assign(new Error('Server error'), { status: 500 })), true);
+  assert.equal(canRetry(new TypeError('Failed to fetch')), true);
 });

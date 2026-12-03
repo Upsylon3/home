@@ -57,6 +57,9 @@ async function main() {
     const response = await page.goto(origin + ticket.body.url);
     assert.equal(response.headers()['content-security-policy'], "sandbox; default-src 'none'");
     assert.equal(await page.evaluate(() => document.body.dataset.fixtureExecuted), undefined);
+    const { verifyMissingAlbum } = await import('./missing-journey.mjs');
+    await verifyMissingAlbum(browser, origin + '/', { token: owner.token, route: path => `media${path}` });
+    console.log('PASS: real Core/Cloud/Media missing album: 404 page without retry, retry after 503 and network failure, 403 without retry.');
     console.log('PASS: real Core/Cloud/Media generated WebM, decoded green-frame JPEG, unsupported fallback, warm route cache, playback and sandboxed active uploads.');
   } catch (error) {
     console.error(requests);

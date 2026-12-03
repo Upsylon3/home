@@ -44,7 +44,7 @@ misleading state or a large usability cost; **low** = polish.
 | 2 | high | Vault | Item copy buttons give no feedback and never clear the clipboard | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Fixed ([#137](https://github.com/Upsylon3/home/pull/137)) |
-| 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Open |
+| 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Fixed ([#142](https://github.com/Upsylon3/home/pull/142)) |
 | 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
@@ -116,12 +116,26 @@ and **Sign out** on every screen size. The Dashboard and Settings sign-outs shar
 `signOut.js`, so the upload queue can still cancel a sign-out. The desktop
 sidebar is unchanged.
 
-#### 5. Bare "Not found." pages
+#### 5. Bare "Not found." pages (fixed)
 
-`notes/#/notes/9999` shows "Not found." with a **Retry loading note** button that
-cannot help for a 404. `media/#/albums/9999` shows only "Not found.". *Accept when:*
-a 404 names the missing thing, offers a link back to the list, and offers retry only
-for network or server errors.
+*Reproduce (before the fix):* `notes/#/notes/9999` shows "Not found." with a
+**Retry loading note** button that cannot help for a 404. `media/#/albums/9999`
+shows only "Not found.". *Accept when:* a 404 names the missing thing, offers a
+link back to the list, and offers retry only for network or server errors.
+
+*Fix:* a 404 now shows "Note not found" ("This note was deleted, or the link is
+wrong.") or "Album not found", which adds that deleting an album keeps its photos
+and videos in the library. Each has a link back to all notes or to albums, and
+no Retry. A network failure or a 5xx shows "Couldn't open this note/album" with
+the error, **Retry** and the link back. Any other refusal, such as a 403, shows
+the error and the link back without Retry, since it will not change either.
+Media API errors now keep their HTTP status, as Notes errors already did. Both
+apps share one rule, `canRetry`: no status, or 5xx. An album page now decides
+from the album's own answer, even if its photo list fails differently. The
+journeys `apps/homenotes/test-support/missing-journey.mjs` and
+`apps/homemedia/test-support/missing-journey.mjs` inject a 503, a network failure
+and a 403 into the page's `fetch`. They run in the demo gate and against real
+Core/Cloud/Notes and Core/Cloud/Media, and each fails on the old code.
 
 #### 6. Sign-in pages without a way forward
 

@@ -80,6 +80,10 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- A deleted or mistyped note or album link now says "Note not found" or "Album
+  not found" and links back to all notes or to albums, instead of a bare "Not
+  found." whose Retry could not help. Retry is offered only when the network or
+  the server failed; other refusals show their reason and the way back.
 - Notes works on phones without the sidebar. Below 760px, All Notes and every
   folder page offer New note and New folder (New subfolder inside a folder), and
   list the folders one level down. Folder pages link back to their parent. A note

@@ -75,6 +75,11 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Show the result of every HomeVault copy. Item copies now say "copied" or why
+  copying failed, instead of failing silently. They get the same best-effort
+  30-second clipboard clear as the recovery key, restarted by each new copy. Copy
+  buttons are disabled for empty fields. Recovery-key copy failures are visible.
+  Vault note fields now use the themed field styling.
 - Keep every app shell within narrow screens. A `1fr` grid track grew to fit
   nowrap content, so the Cloud file table and long Notes excerpts widened pages
   to 690–1040px at 390px and clipped Cloud's sidebar under phone emulation. The

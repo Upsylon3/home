@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { useVault } from "../vaultContext.jsx";
 import { CopyGlyph } from "../components/icons.jsx";
 import RetroControl from "../components/RetroControl.jsx";
+import { copySecret, copyMessage } from "../clipboard.js";
 import {
   DEFAULT_KDF_PARAMS,
   VERIFIER_PLAINTEXT,
@@ -16,11 +17,6 @@ import {
   generateRecoveryKeyBytes,
   formatRecoveryKey
 } from "../crypto.js";
-
-// Same reasoning as Setup.jsx's identical constant: auto-clear the
-// clipboard a short while after copying a credential that can never be
-// reissued if it leaks.
-const CLIPBOARD_CLEAR_MS = 30 * 1000;
 
 export default function Settings({ onVaultUpdated }) {
   const { vaultKey, lock } = useVault();
@@ -36,22 +32,20 @@ export default function Settings({ onVaultUpdated }) {
   const [recoveryGenerating, setRecoveryGenerating] = useState(false);
   const [recoveryError, setRecoveryError] = useState("");
   const [recoveryCopied, setRecoveryCopied] = useState(false);
+  const [recoveryCopyError, setRecoveryCopyError] = useState("");
 
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  function copyNewRecoveryKit() {
-    navigator.clipboard
-      ?.writeText(newRecoveryKit)
-      .then(() => {
-        setRecoveryCopied(true);
-        setTimeout(() => setRecoveryCopied(false), 2000);
-        setTimeout(() => {
-          navigator.clipboard?.writeText("").catch(() => {});
-        }, CLIPBOARD_CLEAR_MS);
-      })
-      .catch(() => {});
+  // copySecret() clears the clipboard after 30 seconds (see clipboard.js).
+  async function copyNewRecoveryKit() {
+    const result = await copySecret(newRecoveryKit);
+    setRecoveryCopyError(result.ok ? "" : copyMessage(result, "Recovery key"));
+    if (result.ok) {
+      setRecoveryCopied(true);
+      setTimeout(() => setRecoveryCopied(false), 2000);
+    }
   }
 
   // Deliberately doesn't ask for the CURRENT master password first: the
@@ -204,6 +198,7 @@ export default function Settings({ onVaultUpdated }) {
           >
             <CopyGlyph size={15} /> {recoveryCopied ? "Copied — clears in 30s" : "Copy"}
           </button>
+          <p role="status" aria-live="polite" className={recoveryCopyError ? "error-banner copy-status" : "copy-status"}>{recoveryCopyError}</p>
         </>
       ) : (
         <button className="btn btn-ghost" type="button" onClick={handleRegenerateRecovery} disabled={recoveryGenerating}>

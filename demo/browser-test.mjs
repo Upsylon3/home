@@ -140,6 +140,14 @@ try {
   await see('Browser test login');
   await page.getByText('Browser test login', { exact: true }).click();
   assert.equal(await page.getByLabel('Password', { exact: true }).inputValue(), 'dummy-secret-never-real');
+  // Copy feedback: record writes in the page instead of touching the machine's real clipboard.
+  await page.evaluate(() => { window.__copies = []; navigator.clipboard.writeText = async text => { window.__copies.push(text); }; });
+  await page.getByRole('button', { name: 'Copy password' }).click();
+  await see('Password copied. The clipboard clears in 30 seconds.');
+  assert.deepEqual(await page.evaluate(() => window.__copies), ['dummy-secret-never-real']);
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new DOMException('Blocked by test', 'NotAllowedError'); }; });
+  await page.getByRole('button', { name: 'Copy username' }).click();
+  await see('The browser blocked copying. Click the page and try again, or copy the username manually.');
   const stored = await page.evaluate(() => new Promise((resolve, reject) => {
     const open = indexedDB.open('home-browser-demo-v1');
     open.onsuccess = () => { const db = open.result; const get = db.transaction('data').objectStore('data').get('state'); get.onsuccess = () => { resolve(JSON.stringify(get.result)); db.close(); }; get.onerror = reject; };

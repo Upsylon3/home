@@ -107,7 +107,8 @@ a:focus-visible {
   font-family: var(--font-mono);
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -118,7 +119,13 @@ a:focus-visible {
   font-family: var(--font-mono);
 }
 
-.field input:focus {
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field input:focus,
+.field textarea:focus {
   border-color: var(--amber-dim);
 }
 
@@ -294,9 +301,28 @@ a:focus-visible {
   text-decoration: none;
 }
 
-.icon-btn:hover {
+.icon-btn:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--text-dim);
+}
+
+.icon-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Copy results on the item page; empty until the first copy. Failures add .error-banner. */
+.copy-status {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.copy-status:not(.error-banner) {
+  color: var(--text-dim);
+}
+
+.copy-status:empty {
+  margin: 0;
 }
 
 .icon-btn .badge {

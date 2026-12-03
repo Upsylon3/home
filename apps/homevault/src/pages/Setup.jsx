@@ -4,6 +4,7 @@ import { useVault } from "../vaultContext.jsx";
 import AppIcon from "../components/AppIcon.jsx";
 import { CopyGlyph } from "../components/icons.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import { copySecret, copyMessage } from "../clipboard.js";
 import {
   DEFAULT_KDF_PARAMS,
   VERIFIER_PLAINTEXT,
@@ -25,14 +26,6 @@ import {
 // actually see and acknowledge the recovery kit, not just have it
 // silently generated in the background where they might never notice
 // it existed until they need it and don't have it.
-// Same reason Bitwarden/1Password both auto-clear the clipboard after
-// copying a credential: a clipboard manager, clipboard history, or
-// cross-device clipboard sync can otherwise keep an indefinitely-live
-// copy of the one key that can never be reissued if it leaks. Clearing
-// unconditionally after a short window (rather than first reading back
-// the clipboard to check it's still what we wrote) avoids asking for
-// clipboard-read permission just for this.
-const CLIPBOARD_CLEAR_MS = 30 * 1000;
 
 export default function Setup({ onCreated }) {
   const { unlock } = useVault();
@@ -44,6 +37,7 @@ export default function Setup({ onCreated }) {
   const [savedConfirmed, setSavedConfirmed] = useState(false);
   const [pendingUnlock, setPendingUnlock] = useState(null); // {vaultKey, vaultRecord} — applied only after confirmation
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -102,17 +96,14 @@ export default function Setup({ onCreated }) {
     onCreated(pendingUnlock.vaultRecord);
   }
 
-  function copyRecoveryKit() {
-    navigator.clipboard
-      ?.writeText(recoveryKit)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-        setTimeout(() => {
-          navigator.clipboard?.writeText("").catch(() => {});
-        }, CLIPBOARD_CLEAR_MS);
-      })
-      .catch(() => {});
+  // copySecret() clears the clipboard after 30 seconds (see clipboard.js).
+  async function copyRecoveryKit() {
+    const result = await copySecret(recoveryKit);
+    setCopyError(result.ok ? "" : copyMessage(result, "Recovery key"));
+    if (result.ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   }
 
   function downloadRecoveryKit() {
@@ -159,6 +150,7 @@ export default function Setup({ onCreated }) {
               Download as text file
             </button>
           </div>
+          <p role="status" aria-live="polite" className={copyError ? "error-banner copy-status" : "copy-status"}>{copyError}</p>
 
           <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 16 }}>
             <input type="checkbox" checked={savedConfirmed} onChange={(e) => setSavedConfirmed(e.target.checked)} />

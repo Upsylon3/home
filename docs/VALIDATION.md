@@ -3,6 +3,20 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Vault copy feedback
+
+On 2026-12-03, Windows/Node 26 passed 34 HomeVault tests (`npm test --workspace=apps/homevault`).
+Six new `clipboard.test.js` cases use a fake clipboard and timer queue. They
+cover success with a 30-second clear, a second copy restarting the window, a
+rejected write, a missing Clipboard API, empty fields, and a rejected clear. The
+Edge demo gate (`DEMO_BROWSER_CHANNEL=msedge npm run test:demo:browser`) copies a
+real encrypted login's password and username. It replaces `writeText` with an
+in-page recorder, so the machine clipboard is never used. The gate then requires
+the success message, the exact copied value, and the blocked-copy message. The
+recovery-key failure banner and the themed note fields were checked by
+screenshot in the app's browser pane. No physical clipboard manager or
+cross-device sync was observed clearing; the clear stays best effort.
+
 ## Narrow-screen app shells
 
 On 2026-12-03, Windows/Node 26 with Edge ran `npm run build:demo` and
@@ -346,7 +360,7 @@ when they disagree.
 | Setup and unlock | [Setup](../apps/homevault/src/pages/Setup.jsx), [Unlock](../apps/homevault/src/pages/Unlock.jsx) | Password/recovery inputs, independent wrapping paths, verifier checks, recovery-kit acknowledgment |
 | Recovery and rotation | [Recover](../apps/homevault/src/pages/Recover.jsx), [Settings](../apps/homevault/src/pages/Settings.jsx) | Recover then set password, password rewrap, recovery regeneration, clipboard/download, deletion language |
 | Unlocked lifetime | [vaultContext](../apps/homevault/src/vaultContext.jsx), [App](../apps/homevault/src/App.jsx), [Layout](../apps/homevault/src/components/Layout.jsx) | Five-minute idle lock, explicit lock, session expiry, sign-out/account switching, async operations and unmounts |
-| Item data/DOM | [ItemDetail](../apps/homevault/src/pages/ItemDetail.jsx), [Vault/Trash](../apps/homevault/src/pages/Vault.jsx), [API](../apps/homevault/src/api.js), [session adapter](../apps/homevault/src/session.js) | Separate encrypted titles/data, plaintext field lifetime, error paths, clipboard, metadata, shared login |
+| Item data/DOM | [ItemDetail](../apps/homevault/src/pages/ItemDetail.jsx), [Vault/Trash](../apps/homevault/src/pages/Vault.jsx), [API](../apps/homevault/src/api.js), [session adapter](../apps/homevault/src/session.js), [clipboard](../apps/homevault/src/clipboard.js) | Separate encrypted titles/data, plaintext field lifetime, error paths, clipboard writes and timed clearing, metadata, shared login |
 | Server ownership/storage | [app](../apps/homevault-backend/src/app.js), [vault](../apps/homevault-backend/src/vault.js), [items](../apps/homevault-backend/src/items.js), [db](../apps/homevault-backend/src/db.js) | Current authenticated owner, ciphertext CRUD, envelope replacement, Trash/restore/purge, cascade and additive migration |
 | Administrator reset | [admin routes](../apps/homevault-backend/src/admin.js), [Home controls](../apps/home/src/components/VaultResetControls.jsx), [Vault reset controls](SECURITY.md#administrator-vault-reset) | Live Core verification, generation guard, confirmation, transactional local audit, retained-copy limits |
 | Identity | [shared verifier](../packages/homecore-client/src/verify.js), [middleware](../packages/homecore-client/src/middleware.js), [Core auth](../homecore/src/auth.js), [Core auth middleware](../homecore/src/middleware/authMiddleware.js) | HS256/2FA/session epoch, current role/disable, five-second backend identity cache, retryable verification failure |
@@ -368,7 +382,7 @@ or acceptance decision. Reviewer must decide what blocks real use.
 | Record/field binding and replay | GCM rejects wrong keys/modified bytes, but no AAD binds ciphertext to vault/item/field/type/version. Test valid same-vault ciphertext substitution, whole-record replay and rollback; existing bit-flip tests do not establish contextual integrity. |
 | Rewrap versus revocation | Password change and kit regeneration leave the vault key unchanged. Old password/kit plus an old envelope can expose the same key, including for later items. Regeneration rejects the old kit against the **current** envelope only. A compromised data key is not revoked; data-key rotation is not implemented. |
 | Recovery/parser limits | Check exact decoded key/IV/salt lengths, checksum behavior, normalization, malformed base64/JSON, finite/integer KDF limits and resource-exhaustion behavior. Backend shape checks are not complete format validation. |
-| Key/plaintext lifetime | Probe lock/idle timer, tab visibility, refresh, sign-out, account switching, expiry while decrypting/saving, async completion after lock, React state and browser history/caches. Recovery clipboard clearing is best effort; item clipboard copy has no equivalent timed clear. |
+| Key/plaintext lifetime | Probe lock/idle timer, tab visibility, refresh, sign-out, account switching, expiry while decrypting/saving, async completion after lock, React state and browser history/caches. Item and recovery-key copies share one best-effort 30-second clear: it writes an empty string without reading the clipboard back, each copy restarts the window, and closing the tab cancels it. Review that it cannot outlive the vault session in an unexpected way. |
 | Entire shared origin | Inventory all sibling HTML/Markdown/URL sinks, CSP/WASM exceptions, same-origin script trust and fetch targets. `connect-src 'self'` does not prevent a malicious allowed script writing secrets to same-origin services. Scoped application keys do not sandbox scripts holding the shared browser session. |
 | Ownership and identity | Try foreign item/vault IDs, stale epochs/disabled users, admin impersonation and all Trash endpoints. Backend verification can cache success five seconds. Core account unlock and Vault master unlock are separate controls. |
 | Recovery/deletion/backup UX | Verify loss before recovery-kit acknowledgment, copies/downloads, old kits/envelopes and restore. Whole-vault deletion includes Trash but is not secure erasure of SQLite pages, backups, exports or already-unlocked copies. Review the administrator reset in [Vault reset controls](SECURITY.md#administrator-vault-reset): live Core authority, explicit confirmation, exact vault generation and local audit; it does not revoke unlocked copies. |

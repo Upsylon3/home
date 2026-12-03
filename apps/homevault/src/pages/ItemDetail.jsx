@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useVault } from "../vaultContext.jsx";
 import { encryptString, decryptString, encryptJSON, decryptJSON } from "../crypto.js";
+import { copySecret, copyMessage, CLIPBOARD_CLEAR_MS } from "../clipboard.js";
 import { EyeGlyph, EyeOffGlyph, CopyGlyph, KeyGlyph, NoteGlyph, CardGlyph, TrashGlyph } from "../components/icons.jsx";
 
 const TYPE_ICON = { login: KeyGlyph, note: NoteGlyph, card: CardGlyph };
@@ -12,10 +13,6 @@ const EMPTY_DATA = {
   note: { body: "" },
   card: { cardholder: "", number: "", expiry: "", cvv: "", notes: "" }
 };
-
-function copy(text) {
-  navigator.clipboard?.writeText(text).catch(() => {});
-}
 
 export default function ItemDetail() {
   const { itemId } = useParams();
@@ -30,6 +27,15 @@ export default function ItemDetail() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [showSecret, setShowSecret] = useState(false);
+  const [copyStatus, setCopyStatus] = useState(null);
+
+  async function copy(text, label) {
+    const result = await copySecret(text);
+    const status = { ok: result.ok, text: copyMessage(result, label) };
+    setCopyStatus(status);
+    // Drop the "clears in 30 seconds" line once the clear has run, unless a newer copy replaced it.
+    if (result.ok) setTimeout(() => setCopyStatus((current) => (current === status ? null : current)), CLIPBOARD_CLEAR_MS);
+  }
 
   useEffect(() => {
     if (isNew) return;
@@ -137,6 +143,11 @@ export default function ItemDetail() {
         </div>
       )}
 
+      {/* Always rendered so screen readers already track the live region when a copy result arrives. */}
+      <p role="status" aria-live="polite" className={copyStatus && !copyStatus.ok ? "error-banner copy-status" : "copy-status"}>
+        {copyStatus?.text}
+      </p>
+
       <form onSubmit={handleSave}>
         <div className="field">
           <label htmlFor="title">
@@ -151,7 +162,7 @@ export default function ItemDetail() {
               <label htmlFor="username">Username</label>
               <div className="field-with-action">
                 <input id="username" value={fields.username} onChange={(e) => updateField("username", e.target.value)} />
-                <button type="button" className="icon-btn" onClick={() => copy(fields.username)} aria-label="Copy username">
+                <button type="button" className="icon-btn" onClick={() => copy(fields.username, "Username")} disabled={!fields.username} aria-label="Copy username">
                   <CopyGlyph size={15} />
                 </button>
               </div>
@@ -173,7 +184,7 @@ export default function ItemDetail() {
                 >
                   {showSecret ? <EyeOffGlyph size={15} /> : <EyeGlyph size={15} />}
                 </button>
-                <button type="button" className="icon-btn" onClick={() => copy(fields.password)} aria-label="Copy password">
+                <button type="button" className="icon-btn" onClick={() => copy(fields.password, "Password")} disabled={!fields.password} aria-label="Copy password">
                   <CopyGlyph size={15} />
                 </button>
               </div>
@@ -219,7 +230,7 @@ export default function ItemDetail() {
                 >
                   {showSecret ? <EyeOffGlyph size={15} /> : <EyeGlyph size={15} />}
                 </button>
-                <button type="button" className="icon-btn" onClick={() => copy(fields.number)} aria-label="Copy card number">
+                <button type="button" className="icon-btn" onClick={() => copy(fields.number, "Card number")} disabled={!fields.number} aria-label="Copy card number">
                   <CopyGlyph size={15} />
                 </button>
               </div>

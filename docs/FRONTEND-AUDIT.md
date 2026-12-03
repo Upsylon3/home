@@ -40,13 +40,14 @@ misleading state or a large usability cost; **low** = polish.
 
 | # | Sev | App | Finding | Status |
 |---|---|---|---|---|
-| 1 | high | all | Narrow-screen overflow from `1fr` grid tracks | Fixed in this PR |
-| 2 | high | Vault | Item copy buttons give no feedback and never clear the clipboard | Open |
+| 1 | high | all | Narrow-screen overflow from `1fr` grid tracks | Fixed ([#134](https://github.com/Upsylon3/home/pull/134)) |
+| 2 | high | Vault | Item copy buttons give no feedback and never clear the clipboard | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 | 3 | medium | Tasks, Notes | Deleted/unknown project or folder renders as an empty, usable view | Open |
 | 4 | medium | Cloud | On phones the sidebar stacks ~600px of controls above the files | Open |
 | 5 | low | Notes, Media | Unknown note/album shows a bare "Not found." | Open |
 | 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Open |
+| 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -63,18 +64,22 @@ makes the Cloud table scroll could not take effect.
 routes across every app at 390px (previously only the HOME page). It fails on the
 old CSS at `cloud/#/settings` and passes with the fix.
 
-#### 2. Vault item copy is silent
+#### 2. Vault item copy is silent (fixed)
 
-*Reproduce:* open a login item and press **Copy password**. Nothing indicates success.
-On an origin without the async Clipboard API, such as plain HTTP on a LAN address,
-nothing is copied and nothing says so (`ItemDetail.jsx` `copy()` swallows the
-failure). The recovery-kit copy in Setup/Settings clears the clipboard after 30s;
-item copies never do, as [VALIDATION.md](VALIDATION.md#vault-review) already notes.
+*Reproduce (before the fix):* open a login item and press **Copy password**.
+Nothing indicated success. When the browser rejected the write (page not
+focused, permission policy) or lacked `navigator.clipboard`, nothing was copied
+and nothing said so, because `ItemDetail.jsx` swallowed the failure. Recovery-key
+copies cleared the clipboard after 30 seconds; item copies never did. (Plain HTTP
+is not a separate case: Vault already requires a secure context for Web Crypto.)
 
-*Accept when:* each copy shows "Copied" or a visible failure that explains how to copy
-manually. Item copies get the same best-effort timed clear as the recovery kit.
-Component tests cover success, a rejected write and a missing API. This is
-Vault UI: list the change in the independent review handoff.
+*Fix:* `apps/homevault/src/clipboard.js` handles every Vault copy. A live status
+line shows "Password copied. The clipboard clears in 30 seconds." or a visible
+failure that explains how to copy manually. Item copies get the recovery kit's
+best-effort timed clear, and each copy restarts the window. Copy buttons are
+disabled for empty fields. The recovery-key copies in Setup and Settings now
+show failures too. Listed in the Vault review handoff in
+[VALIDATION.md](VALIDATION.md#vault-review).
 
 #### 3. Stale project or folder links look valid
 
@@ -115,3 +120,10 @@ and Cloud `Register.jsx`.
 `demo/api.mjs` accepts task creation with a nonexistent `projectId`; the real
 backend checks ownership and returns 404. Fix it together with #3 so the demo
 shows the real error path.
+
+#### 8. Unstyled Vault text areas (fixed)
+
+Found while fixing #2. Vault styled `.field input` but not `.field textarea`, so
+the Notes field on logins and cards and the body of note items used the
+browser's default white box in the dark theme, narrower than the other fields.
+They now share the input styling and resize vertically.

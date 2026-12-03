@@ -48,9 +48,10 @@ misleading state or a large usability cost; **low** = polish.
 | 6 | low | Media, Notes, Tasks, Vault, Monitor | Sign-in pages offer no path to account creation or HOME | Open, roadmap §3 |
 | 7 | low | demo | Demo Tasks API accepts a nonexistent `projectId`; the real backend returns 404 | Fixed ([#136](https://github.com/Upsylon3/home/pull/136)) |
 | 8 | medium | Vault | Notes and Note-body textareas used browser-default styling | Fixed ([#135](https://github.com/Upsylon3/home/pull/135)) |
-| 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Open |
+| 9 | medium | Notes | Folders can be created but not renamed, moved or deleted in the UI | Fixed ([#140](https://github.com/Upsylon3/home/pull/140)) |
 | 10 | high | Media, Notes, Tasks, Monitor, Vault, HOME | No way to sign out of this device on phones | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
 | 11 | medium | Vault | Signing in again in the same tab reused the previous account's vault envelope | Fixed ([#139](https://github.com/Upsylon3/home/pull/139)) |
+| 12 | medium | Notes | Folders cannot be listed, opened or created on phones | Open |
 
 #### 1. Narrow-screen overflow (fixed)
 
@@ -142,15 +143,32 @@ the Notes field on logins and cards and the body of note items used the
 browser's default white box in the dark theme, narrower than the other fields.
 They now share the input styling and resize vertically.
 
-#### 9. Notes folder management has no UI
+#### 9. Notes folder management (fixed)
 
-Found while fixing #3. The Notes sidebar can create folders, and `api.folders`
-supports rename, move and delete (delete trashes the folder's notes and reports
-how many). No frontend code calls those three. A folder made by mistake cannot be
-renamed or removed without the API. *Accept when:* a folder can be renamed, moved
-and deleted from the Notes UI. Deleting must confirm how many notes go to Trash,
-using the existing `force` flow. Tests must cover the real backend's refusal
-cases, such as moving a folder inside itself.
+*Before the fix:* the Notes sidebar could create folders, and `api.folders`
+supported rename, move and delete, but no frontend code called those three.
+
+*Fix:* a folder's page now has **Rename**, **Move** and **Delete folder**. Move
+lists the top level and every folder outside the folder's own subtree, by full
+path. Delete asks once. If the folder isn't empty, the server's 409 supplies the
+counts, and a second confirmation states how many notes move to Trash and how
+many subfolders go. All Notes then confirms what was deleted. Server refusals,
+such as a duplicate name, appear in the dialog. Two backend defects found on the
+way are fixed. Deleting a folder whose notes were already in Trash returned 500
+(`FOREIGN KEY constraint failed`); those notes now restore to no folder. A move
+could create two same-named sibling folders; it now returns 409, like create and
+rename. The demo API now follows the same folder rules. The shared journey
+`apps/homenotes/test-support/folders-journey.mjs` runs in the demo gate and
+against real Core/Cloud/Notes.
+
+#### 12. Notes folders are unreachable on phones
+
+Found while fixing #9. The folder list and **New folder** live only in the
+sidebar, which Notes hides below 760px. The phone bottom bar offers Templates,
+Notes, Favorites, Trash and Settings, so a phone user cannot open, create or
+manage a folder unless they already have a link. *Accept when:* phones can list,
+open and create folders, nested folders included, and the demo gate checks this
+at 390px.
 
 #### 10. No sign-out on phones (fixed)
 

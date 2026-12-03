@@ -21,3 +21,17 @@ test('an in-flight save from an old session cannot clear a new login', async t =
   assert.equal(getToken(), 'new-session');
   assert.deepEqual(events, []);
 });
+
+test('a refused folder delete keeps its status and counts for the confirmation', async t => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([url, options.method]);
+    return new Response(JSON.stringify({ error: "This folder isn't empty.", childFolderCount: 1, noteCount: 2 }), { status: 409, headers: { 'Content-Type': 'application/json' } });
+  });
+  const error = await api.folders.remove(7).catch(err => err);
+  assert.equal(error.message, "This folder isn't empty.");
+  assert.equal(error.status, 409);
+  assert.deepEqual(error.data, { error: "This folder isn't empty.", childFolderCount: 1, noteCount: 2 });
+  await api.folders.remove(7, true).catch(() => {});
+  assert.deepEqual(calls, [['/api/homenotes/note-folders/7', 'DELETE'], ['/api/homenotes/note-folders/7?force=true', 'DELETE']]);
+});

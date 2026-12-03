@@ -1,9 +1,10 @@
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import NoteListView from "../components/NoteListView.jsx";
+import FolderActions from "../components/FolderActions.jsx";
 
 export default function FolderView() {
   const { folderId } = useParams();
-  const { folders, foldersStatus } = useOutletContext();
+  const { folders, foldersStatus, reloadFolders } = useOutletContext();
   const folder = folders.find((f) => String(f.id) === folderId);
 
   // Wait for the folder list, so a missing folder is never requested from the server.
@@ -39,6 +40,7 @@ export default function FolderView() {
       title={folder ? folder.name : "Folder"}
       filterParams={{ folderId }}
       emptyMessage="No notes in this folder yet."
+      actions={folder ? <FolderActions folder={folder} folders={folders} reloadFolders={reloadFolders} /> : null}
     />
   );
 }

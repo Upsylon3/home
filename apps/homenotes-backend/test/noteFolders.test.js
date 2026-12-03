@@ -150,3 +150,43 @@ test("force-deleting a folder with grandchildren removes the whole subtree witho
   assert.equal(restored.body.note.folderId, null);
   assert.equal(restored.body.note.title, "Deeply nested note");
 });
+
+test("deleting a folder whose notes are already in Trash keeps those notes restorable", async () => {
+  const { client } = await register({ username: "folder_trashed_note_user" });
+  const folder = await client.post("/api/homenotes/note-folders", { name: "Trashed inside" });
+  const note = await client.post("/api/homenotes/notes", { title: "Already trashed", folderId: folder.body.folder.id });
+  assert.equal((await client.delete(`/api/homenotes/notes/${note.body.note.id}`)).status, 200);
+
+  // A trashed note no longer counts as content, so the folder deletes without force.
+  const del = await client.delete(`/api/homenotes/note-folders/${folder.body.folder.id}`);
+  assert.equal(del.status, 200);
+  assert.equal(del.body.notesTrashed, 0);
+
+  const restore = await client.post(`/api/homenotes/notes/${note.body.note.id}/restore`);
+  assert.equal(restore.status, 200);
+  const restored = await client.get(`/api/homenotes/notes/${note.body.note.id}`);
+  assert.equal(restored.body.note.folderId, null);
+  assert.equal(restored.body.note.title, "Already trashed");
+});
+
+test("move rejects a missing destination and a sibling name collision there", async () => {
+  const { client } = await register({ username: "folder_move_collision_user" });
+  const work = await client.post("/api/homenotes/note-folders", { name: "Work" });
+  const inbox = await client.post("/api/homenotes/note-folders", { name: "Inbox" });
+  const nestedInbox = await client.post("/api/homenotes/note-folders", { name: "inbox", parentId: work.body.folder.id });
+
+  const missing = await client.patch(`/api/homenotes/note-folders/${inbox.body.folder.id}`, { parentId: 999999 });
+  assert.equal(missing.status, 404);
+
+  const collide = await client.patch(`/api/homenotes/note-folders/${inbox.body.folder.id}`, { parentId: work.body.folder.id });
+  assert.equal(collide.status, 409);
+  const toRootCollide = await client.patch(`/api/homenotes/note-folders/${nestedInbox.body.folder.id}`, { parentId: null });
+  assert.equal(toRootCollide.status, 409);
+
+  const all = await client.get("/api/homenotes/note-folders/all");
+  assert.equal(all.body.folders.find((f) => f.id === inbox.body.folder.id).parentId, null);
+  assert.equal(all.body.folders.find((f) => f.id === nestedInbox.body.folder.id).parentId, work.body.folder.id);
+
+  const stay = await client.patch(`/api/homenotes/note-folders/${nestedInbox.body.folder.id}`, { parentId: work.body.folder.id });
+  assert.equal(stay.status, 200);
+});

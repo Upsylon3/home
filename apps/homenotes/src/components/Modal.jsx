@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 
 export default function Modal({ title, onClose, children }) {
+  const titleId = useId();
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === "Escape") onClose();
@@ -25,12 +26,16 @@ export default function Modal({ title, onClose, children }) {
     >
       <div
         className="auth-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         style={{ maxWidth: 420, width: "100%", margin: 0 }}
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h1 className="auth-title" style={{ fontSize: 16, marginBottom: 0 }}>{title}</h1>
+          <h2 id={titleId} className="auth-title" style={{ fontSize: 16, marginBottom: 0 }}>{title}</h2>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close"
             style={{

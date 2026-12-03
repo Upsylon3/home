@@ -650,7 +650,8 @@ A Markdown notes workspace, with version history and folders.
 | POST/DELETE | `/api/homenotes/notes/:id/attachments` \| `/attachments/link` \| `/attachments/:fileId` | Attach / link / remove a HomeCloud file on a note |
 | GET/POST | `/api/homenotes/note-folders` | List / create note folders |
 | GET | `/api/homenotes/note-folders/all` | Full folder tree |
-| PATCH/DELETE | `/api/homenotes/note-folders/:id` | Rename / delete |
+| PATCH | `/api/homenotes/note-folders/:id` | Rename with `{name}` or move with `{parentId}` (`null` for the top level). Sibling names are unique, case-insensitively (409); a folder can't move into its own subtree (400) |
+| DELETE | `/api/homenotes/note-folders/:id` | Delete; a folder with subfolders or active notes returns 409 with `childFolderCount` and `noteCount` unless `?force=true`, which trashes those notes and deletes the subtree. Notes already in Trash restore to no folder |
 
 ## HomeVault backend (`/api/homevault`)
 

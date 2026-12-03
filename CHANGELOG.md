@@ -8,6 +8,11 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
 ## [Unreleased]
 
 ### Added
+- Rename, move and delete Notes folders from the folder's page. Move offers only
+  destinations outside the folder's own subfolders. Delete asks first; when the
+  folder isn't empty, it then states exactly how many notes move to Trash and
+  how many subfolders go, before anything happens. All Notes then confirms what
+  was deleted. Server refusals, such as a duplicate name, are shown in the dialog.
 - Explain waiting HomeSync backup work on Android. While work is queued, the
   Home screen compares the stored request's network, charging and battery
   requirements with live device state, and names each one that is not met.
@@ -75,6 +80,10 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Deleting a Notes folder that held notes already in Trash no longer fails with
+  a server error. Those notes stay in Trash and restore to no folder. Moving a
+  folder now refuses a destination that already has a folder with the same name,
+  as creating and renaming already did.
 - Offer Sign out on phones in every app. HOME, Media, Notes, Tasks, Monitor and
   Vault hid Sign out with the sidebar below 760px. It is now in each app's
   Settings, beside Sign out of every device in HOME, and on Vault's Unlock and

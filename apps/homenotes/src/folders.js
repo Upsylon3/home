@@ -1,0 +1,72 @@
+// Pure helpers for the folder actions on a folder's page. The server enforces
+// every rule (unique sibling names, no move into the folder's own subtree);
+// these only keep the choices and messages honest before a request is sent.
+
+function byId(folders) {
+  return new Map(folders.map((f) => [String(f.id), f]));
+}
+
+// "Work / Projects / 2026", following parents up to the top level. A broken or
+// cyclic parent chain stops instead of looping.
+export function folderPath(folders, id) {
+  const index = byId(folders);
+  const names = [];
+  const seen = new Set();
+  let current = index.get(String(id));
+  while (current && !seen.has(String(current.id))) {
+    seen.add(String(current.id));
+    names.unshift(current.name);
+    current = current.parentId == null ? null : index.get(String(current.parentId));
+  }
+  return names.join(" / ");
+}
+
+// The folder itself plus every folder below it, as strings.
+export function subtreeIds(folders, id) {
+  const ids = new Set([String(id)]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const f of folders) {
+      if (f.parentId != null && ids.has(String(f.parentId)) && !ids.has(String(f.id))) {
+        ids.add(String(f.id));
+        grew = true;
+      }
+    }
+  }
+  return ids;
+}
+
+// Where a folder may move: the top level, then every folder outside its own
+// subtree, labelled with its full path and sorted by it.
+export function moveTargets(folders, id) {
+  const blocked = subtreeIds(folders, id);
+  const targets = folders
+    .filter((f) => !blocked.has(String(f.id)))
+    .map((f) => ({ id: f.id, label: folderPath(folders, f.id) }))
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+  return [{ id: null, label: "Top level" }, ...targets];
+}
+
+function count(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+// What deleting a non-empty folder will do, from the server's refusal counts.
+export function deleteConsequence({ childFolderCount = 0, noteCount = 0 }) {
+  const parts = [];
+  if (noteCount > 0) {
+    parts.push(`${count(noteCount, "note moves", "notes move")} to Trash, where you can restore ${noteCount === 1 ? "it" : "them"}`);
+  }
+  if (childFolderCount > 0) {
+    parts.push(`${count(childFolderCount, "subfolder is", "subfolders are")} deleted`);
+  }
+  return parts.length ? `${parts.join(", and ")}.` : "The folder is empty.";
+}
+
+// The notice shown on All Notes after a delete.
+export function deletedNotice(name, notesTrashed) {
+  return notesTrashed > 0
+    ? `Deleted "${name}". ${count(notesTrashed, "note was", "notes were")} moved to Trash.`
+    : `Deleted "${name}".`;
+}

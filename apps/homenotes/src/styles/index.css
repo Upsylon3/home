@@ -122,6 +122,37 @@ a:focus-visible {
   border-color: var(--amber-dim);
 }
 
+.field select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font-mono);
+}
+
+.field select:focus {
+  border-color: var(--amber-dim);
+}
+
+.notice-banner {
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 /* Buttons (.btn, .btn-primary, .btn-ghost, ...) and the storage gauge
    now live in design/components.css, shared by every app. */
 

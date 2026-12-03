@@ -175,14 +175,75 @@ async function route(s, request, base) {
     else if (method === 'DELETE') file.deletedAt = now;
     return json({ file: clean(file) });
   }
-  if (p.startsWith('/homecloud/folders') || p.startsWith('/homenotes/note-folders')) {
-    const rows = p.startsWith('/homecloud') ? s.folders : s.noteFolders;
+  // Mirrors homenotes-backend/src/noteFolders.js: name rules, unique sibling names,
+  // no moves into the folder's own subtree, and the force delete that trashes notes.
+  if (p.startsWith('/homenotes/note-folders')) {
+    const rows = s.noteFolders;
+    const [, , , id] = p.split('/');
+    const parentOf = value => (value === undefined || value === null || value === '' ? null : value);
+    const exists = folderId => rows.some(f => match(f.id, folderId));
+    const folderName = value => {
+      if (typeof value !== 'string') fail('Name is required.');
+      const name = value.trim();
+      if (!name) fail("Name can't be empty.");
+      if (name.length > 100) fail('Name must be 100 characters or fewer.');
+      if (name.includes('/')) fail("Name can't contain a slash.");
+      return name;
+    };
+    const taken = (name, parentId, exceptId) => rows.some(f => !match(f.id, exceptId) && match(f.parentId, parentId) && f.name.toLowerCase() === name.toLowerCase());
+    const subtree = rootId => { const ids = [rootId]; for (let i = 0; i < ids.length; i++) for (const f of rows) if (match(f.parentId, ids[i])) ids.push(f.id); return ids; };
+    if (method === 'GET') {
+      if (id === 'all') return json({ folders: rows });
+      const parentId = parentOf(q.get('parentId'));
+      if (parentId !== null && !exists(parentId)) fail('Folder not found.', 404);
+      return json({ folders: rows.filter(f => match(f.parentId, parentId)).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())) });
+    }
+    if (!id) {
+      const name = folderName(body.name);
+      const parentId = parentOf(body.parentId);
+      if (parentId !== null && !exists(parentId)) fail('Parent folder not found.', 404);
+      if (taken(name, parentId)) fail('A folder with that name already exists here.', 409);
+      const folder = { id: s.nextId++, name, parentId, createdAt: now };
+      rows.push(folder);
+      return json({ folder }, 201);
+    }
+    const folder = rows.find(f => match(f.id, id)) || fail('Folder not found.', 404);
+    if (method === 'DELETE') {
+      const ids = subtree(folder.id);
+      const inside = note => ids.some(folderId => match(note.folderId, folderId));
+      const contained = s.notes.filter(note => active(note) && inside(note));
+      if ((ids.length > 1 || contained.length) && q.get('force') !== 'true') {
+        return json({ error: "This folder isn't empty.", childFolderCount: ids.length - 1, noteCount: contained.length }, 409);
+      }
+      // Active notes go to Trash; notes already there lose the folder so they restore to no folder.
+      for (const note of s.notes.filter(inside)) { if (active(note)) { note.deletedAt = now; note.updatedAt = now; } note.folderId = null; }
+      s.noteFolders = rows.filter(f => !ids.some(folderId => match(f.id, folderId)));
+      return json({ ok: true, notesTrashed: contained.length });
+    }
+    if (body.name !== undefined) {
+      const name = folderName(body.name);
+      if (taken(name, folder.parentId, folder.id)) fail('A folder with that name already exists here.', 409);
+      folder.name = name;
+    }
+    if (body.parentId !== undefined) {
+      const parentId = parentOf(body.parentId);
+      if (parentId !== null) {
+        if (!exists(parentId)) fail('Destination folder not found.', 404);
+        if (subtree(folder.id).some(folderId => match(folderId, parentId))) fail("Can't move a folder into its own subtree.");
+      }
+      if (taken(folder.name, parentId, folder.id)) fail('A folder with that name already exists there.', 409);
+      folder.parentId = parentId;
+    }
+    return json({ folder });
+  }
+  if (p.startsWith('/homecloud/folders')) {
+    const rows = s.folders;
     const [, , , id, action] = p.split('/');
     if (method === 'GET') return json({ folders: (!id ? rows.filter(r => match(r.parentId, q.get('parentId'))) : rows), breadcrumb: breadcrumb(rows, q.get('parentId')) });
     if (!id) return json({ folder: create(rows, { name: valid(body.name), parentId: body.parentId || null }) }, 201);
     const folder = find(rows, id);
     if (method === 'DELETE') {
-      if (rows.some(f => match(f.parentId, id)) || (rows === s.folders ? s.files : s.notes).some(f => match(f.folderId, id))) fail('Move the contents out before deleting this demo folder.');
+      if (rows.some(f => match(f.parentId, id)) || s.files.some(f => match(f.folderId, id))) fail('Move the contents out before deleting this demo folder.');
       remove(rows, folder);
     } else {
       if (body.name !== undefined) folder.name = valid(body.name);

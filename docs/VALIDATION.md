@@ -3,6 +3,23 @@
 Outstanding review/device evidence and reproduction notes live here. Run fixtures
 only against disposable data; never equate CI with independent or physical testing.
 
+## Notes folder management
+
+On 2026-12-03, Windows/Node 26 passed the HomeNotes backend tests (31), the
+HomeNotes frontend tests (25) and the demo API tests (8). Two new backend tests
+fail on the previous code: deleting a folder that holds a trashed note returned
+500, and moving a folder beside a same-named sibling returned 200. They cover a
+missing destination (404), a name clash at the destination or the top level (409),
+and a restored note landing in no folder. The new demo API test covers the same
+refusals: names, sibling clashes, subtree moves (400) and the force delete, with
+its exact counts. The shared Edge journey `apps/homenotes/test-support/folders-journey.mjs`
+moves, renames, deletes and checks Trash. It refuses a name clash and never offers
+a subfolder as a destination. It passed in the demo gate and against real
+Core/Cloud/Notes with disposable data (`apps/homenotes/test-support/save-browser.cjs`).
+It allows only the two expected 409 console entries. The desktop folder page,
+the Delete dialog and the 390px Move dialog were inspected by screenshot. Folders
+are still unreachable on phones (audit #12).
+
 ## Phone sign-out
 
 On 2026-12-03, Windows/Node 26 built the demo and passed the frontend tests of

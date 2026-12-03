@@ -124,3 +124,37 @@ test('unknown projects and folders are 404s, matching the real Tasks and Notes b
   await data(state, `/hometasks/tasks/${task.id}`, 'PATCH', { projectId: null });
   await data(state, '/hometasks/tasks', 'POST', { title: 'Loose task', projectId: null });
 });
+
+test('note folders follow the real backend: names, siblings, subtree moves and force delete', async () => {
+  const state = seed(base);
+  const status = async (...args) => (await call(...args)).status;
+  const { folder: work } = await data(state, '/homenotes/note-folders', 'POST', { name: 'Work' });
+  const { folder: inbox } = await data(state, '/homenotes/note-folders', 'POST', { name: ' Inbox ' });
+  assert.equal(inbox.name, 'Inbox');
+  const { folder: nested } = await data(state, '/homenotes/note-folders', 'POST', { name: 'inbox', parentId: work.id });
+  assert.equal(await status(state, '/homenotes/note-folders', 'POST', { name: 'work' }), 409);
+  assert.equal(await status(state, '/homenotes/note-folders', 'POST', { name: 'a/b' }), 400);
+  assert.equal(await status(state, '/homenotes/note-folders', 'POST', { name: 'x'.repeat(101) }), 400);
+  assert.equal(await status(state, `/homenotes/note-folders/${inbox.id}`, 'PATCH', { name: 'WORK' }), 409);
+  assert.equal(await status(state, `/homenotes/note-folders/${work.id}`, 'PATCH', { parentId: nested.id }), 400);
+  assert.equal(await status(state, `/homenotes/note-folders/${work.id}`, 'PATCH', { parentId: work.id }), 400);
+  assert.equal(await status(state, `/homenotes/note-folders/${inbox.id}`, 'PATCH', { parentId: 999999 }), 404);
+  assert.equal(await status(state, `/homenotes/note-folders/${inbox.id}`, 'PATCH', { parentId: work.id }), 409);
+  assert.equal((await data(state, `/homenotes/note-folders/${inbox.id}`, 'PATCH', { name: 'Archive' })).folder.name, 'Archive');
+  assert.equal((await data(state, `/homenotes/note-folders/${inbox.id}`, 'PATCH', { parentId: work.id })).folder.parentId, work.id);
+
+  const { note: kept } = await data(state, '/homenotes/notes', 'POST', { title: 'In nested', folderId: nested.id });
+  const { note: trashed } = await data(state, '/homenotes/notes', 'POST', { title: 'Already trashed', folderId: work.id });
+  await data(state, `/homenotes/notes/${trashed.id}`, 'DELETE');
+  const refused = await call(state, `/homenotes/note-folders/${work.id}`, 'DELETE');
+  assert.equal(refused.status, 409);
+  assert.deepEqual(await refused.json(), { error: "This folder isn't empty.", childFolderCount: 2, noteCount: 1 });
+  assert.equal((await data(state, '/homenotes/note-folders/all')).folders.length, 3);
+  assert.deepEqual(await data(state, `/homenotes/note-folders/${work.id}?force=true`, 'DELETE'), { ok: true, notesTrashed: 1 });
+  assert.deepEqual((await data(state, '/homenotes/note-folders/all')).folders, []);
+  const trash = (await data(state, '/homenotes/notes/trash')).notes;
+  assert.deepEqual(trash.map(n => [n.title, n.folderId]).sort(), [['Already trashed', null], ['In nested', null]]);
+  assert.ok(trash.some(n => n.id === kept.id));
+  const { folder: empty } = await data(state, '/homenotes/note-folders', 'POST', { name: 'Empty' });
+  assert.deepEqual(await data(state, `/homenotes/note-folders/${empty.id}`, 'DELETE'), { ok: true, notesTrashed: 0 });
+});

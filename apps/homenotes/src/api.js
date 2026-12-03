@@ -32,7 +32,8 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const message = (data && data.error) || `Request failed (${res.status}).`;
-    throw new Error(message);
+    // Keep the status and body: a 409 from folder delete carries the counts to confirm.
+    throw Object.assign(new Error(message), { status: res.status, data });
   }
 
   return { data, res };

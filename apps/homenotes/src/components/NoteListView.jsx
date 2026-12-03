@@ -18,7 +18,7 @@ function timeAgo(iso) {
   return date.toLocaleDateString();
 }
 
-export default function NoteListView({ title, filterParams, emptyMessage }) {
+export default function NoteListView({ title, filterParams, emptyMessage, actions = null, notice = "" }) {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,6 +52,7 @@ export default function NoteListView({ title, filterParams, emptyMessage }) {
       <div className="page-header">
         <h1 className="page-title">{title}</h1>
         <div className="page-toolbar">
+          {actions}
           <input
             className="search-input"
             placeholder="Search notes…"
@@ -61,6 +62,11 @@ export default function NoteListView({ title, filterParams, emptyMessage }) {
         </div>
       </div>
 
+      {notice && (
+        <p className="notice-banner" role="status">
+          {notice}
+        </p>
+      )}
       {error && <div className="error-banner">{error}</div>}
 
       {loading ? (

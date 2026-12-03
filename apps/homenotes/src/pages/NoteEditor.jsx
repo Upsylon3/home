@@ -331,6 +331,7 @@ function Editor({ noteId }) {
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <FolderGlyph size={13} />
           <select
+            aria-label="Folder"
             value={note.folderId ?? ""}
             onChange={handleMoveToFolder}
             style={{

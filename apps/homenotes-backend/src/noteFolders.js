@@ -106,6 +106,16 @@ router.patch(
           return res.status(400).json({ error: "Can't move a folder into its own subtree." });
         }
       }
+      // Same rule as create and rename: sibling names stay unique, case-insensitively.
+      const { name } = db.prepare("SELECT name FROM note_folders WHERE id = ?").get(folder.id);
+      const collision = db
+        .prepare(
+          `SELECT id FROM note_folders WHERE user_id = ? AND id != ? AND name = ? COLLATE NOCASE AND ${
+            newParentId === null ? "parent_id IS NULL" : "parent_id = ?"
+          }`
+        )
+        .get(...(newParentId === null ? [req.user.id, folder.id, name] : [req.user.id, folder.id, name, newParentId]));
+      if (collision) return res.status(409).json({ error: "A folder with that name already exists there." });
       db.prepare("UPDATE note_folders SET parent_id = ? WHERE id = ?").run(newParentId, folder.id);
     }
 
@@ -164,6 +174,11 @@ router.delete(
          WHERE folder_id IN (${placeholders}) AND deleted_at IS NULL`
       ).run(...allIds);
     }
+
+    // Notes already in Trash keep their folder so a restore can return them
+    // there. Their folder is going away, so restore them to no folder
+    // instead; otherwise the foreign key blocks the delete.
+    db.prepare(`UPDATE notes SET folder_id = NULL WHERE folder_id IN (${placeholders}) AND deleted_at IS NOT NULL`).run(...allIds);
 
     for (const id of [...allIds].reverse()) {
       db.prepare("DELETE FROM note_folders WHERE id = ?").run(id);

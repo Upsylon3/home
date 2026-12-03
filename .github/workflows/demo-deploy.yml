@@ -1,9 +1,10 @@
-# The closed event runs the trusted base-branch workflow. Never check out a PR head
-# or execute downloaded artifacts in this job: only verified static files are published.
+# Runs only for commits already on main (a merge or an explicit dispatch), using main's
+# own workflow definition. GitHub blocks pull_request_target on public repositories by
+# default, and a push to main needs no PR-head context. Never execute downloaded
+# artifacts in this job: only verified static files are published.
 name: Deploy browser demo
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
     paths:
       - 'demo/**'
@@ -28,24 +29,25 @@ concurrency:
 jobs:
   scope:
     name: Select changed demo deployment
-    if: ${{ (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     outputs:
       demo: ${{ steps.scope.outputs.demo }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - id: scope
         env:
-          EVENT_NAME: ${{ github.event_name == 'pull_request_target' && 'pull_request' || github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Both ends of a push are main commits, so the diff never needs a deleted PR branch.
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
         run: python3 scripts/ci-scope.py
   deploy:
     needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.demo == 'true' && ((github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+    if: ${{ !cancelled() && needs.scope.outputs.demo == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -59,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26

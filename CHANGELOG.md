@@ -75,6 +75,12 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- Deploy the public browser demo again. GitHub now blocks `pull_request_target`
+  on public repositories by default, which stopped every deploy from 2 December
+  2026. The last run before that failed because it compared against a PR branch
+  that had already been deleted. Deploy browser demo now runs on pushes to main
+  and compares the push's own commits. It still publishes only the build the PR
+  already verified, and never runs PR code.
 - Put files first in HomeCloud on phones. Below 720px the sidebar gives way to a
   slim top bar and a bottom tab bar (Files, Settings, Storage for administrators),
   like the other apps. The Settings page now shows storage use and Sign out on

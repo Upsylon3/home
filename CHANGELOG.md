@@ -7,6 +7,8 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
 
 ## [Unreleased]
 
+## [1.8.0] — Server upgrades and account settings in HOME · 2026-12-14
+
 ### Added
 - Rename, move and delete Notes folders from the folder's page. Move offers only
   destinations outside the folder's own subfolders. Delete asks first; when the
@@ -59,6 +61,58 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
 - Multi-server pairing design covering signed peer approval, explicit foreign
   subject/task grants, revocation and restore recovery, with implementation and
   security-review gates. Guest authentication remains unimplemented.
+- Task-level HomeTasks assignment to one enabled account on the same HOME.
+  Owners retain editing/reassignment/reopen/delete control; assignees can read,
+  complete or decline only the shared task. Keep projects, other tasks and owner
+  reminders private; preserve personal lists and ownership across repeats.
+  Add versioned assignment changes, local sharing audits, two-account browser
+  proof and explicit offline revocation after restore.
+- Revocable application access keys in Home Settings, with explicit per-user
+  consent and a declared-permission ceiling. Cloud enforces independent read,
+  write, delete and share permissions with live Core verification and ownership
+  checks. Keys expire in 30 days, cannot become browser sessions or access other
+  apps, and are invalidated by account/app changes and offline restore maintenance.
+  Bundled browser apps retain their shared-origin trust boundary.
+- Manual coordinated snapshots for managed installations: stop all project
+  containers, verify one complete eight-source set, then restore only the
+  previously running containers. Reject changed sources and overlapping writers;
+  keep interrupted recovery explicit. Configuration remains a separate backup.
+- Explicit bundled-app catalog/install/enable flow in Home Applications, with
+  administrator authorization, dependency checks, disabled initial registrations
+  and persistent uninstall/reinstall. Adopt existing registrations unchanged;
+  startup no longer recreates removed apps. Keep app data, IDs and history, and
+  revoke affected automation consent with atomic audits on uninstall. Registry
+  lifecycle does not download packages or restrict direct app routes.
+- Make same-PR removal/crossing-out of completed roadmap work a contributor
+  requirement; separate completed remote diagnostics and backup exports
+  from remaining feature work and physical validation.
+- Manual verified backup exports to operator-mounted storage, with bundle
+  `export-backups`/`verify-backups` actions, an inventory, SHA-256 readback,
+  compressed-stream and SQLite/Cloud restore checks, and failure-safe publication.
+  Keep earlier exports, refuse nested storage and unsafe archive paths, and run
+  bundle transfer containers without networking or installation credentials.
+  No provider, schedule, encryption, configuration export or coordinated snapshot
+  is implied; physical off-machine storage and recovery still need validation.
+- Read-only server `diagnose` action on Windows/Linux/macOS: bounded A/AAAA
+  lookups, private/shared address warnings and local HTTPS certificate validation,
+  with DNS, router, IPv6 and CGNAT guidance. No credentials, public-IP discovery
+  service or configuration changes; outside reachability still requires testing.
+- Source Compose import from a fresh server bundle: verify container settings and
+  volume ownership, stop writers, retain accounts/session credentials and app data,
+  preserve original volumes, and start the copied HOME locally. Keep effective
+  service settings across later upgrades; never publish import metadata.
+- Managed-bundle upgrade action: stop and verify source writers, preserve identity/credentials/
+  access/storage in a byte-verified copy, resume interrupted transfers and refuse unsafe
+  layouts or downgrades. Keep the original offline for recovery; automatic rollback
+  remains separate work.
+- Standalone HomeVault client speed test using production Argon2id defaults,
+  synthetic inputs, separate first/steady timings, cancellation and local JSON
+  export without login, vault access or API calls. Included in server frontend
+  and Pages builds, with a Settings link and production-CSP browser checks.
+- Repeatable desktop measurement recording and a physical low-end-client test
+  protocol. Representative device measurements remain open;
+  the KDF runs on the client browser, not the storage server. Encryption defaults
+  and existing vaults are unchanged; independent review remains required.
 
 ### Changed
 - HomeSync Android builds with Kotlin 2.5.0 (Compose compiler 2.5.0, KSP
@@ -197,60 +251,6 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   snapshot recovery; retain strict preflight and foreign-writer checks.
 - Install the reviewed native SQLite binding when CI selects backup tests;
   backup-only changes previously selected an install with scripts disabled.
-
-### Added
-- Task-level HomeTasks assignment to one enabled account on the same HOME.
-  Owners retain editing/reassignment/reopen/delete control; assignees can read,
-  complete or decline only the shared task. Keep projects, other tasks and owner
-  reminders private; preserve personal lists and ownership across repeats.
-  Add versioned assignment changes, local sharing audits, two-account browser
-  proof and explicit offline revocation after restore.
-- Revocable application access keys in Home Settings, with explicit per-user
-  consent and a declared-permission ceiling. Cloud enforces independent read,
-  write, delete and share permissions with live Core verification and ownership
-  checks. Keys expire in 30 days, cannot become browser sessions or access other
-  apps, and are invalidated by account/app changes and offline restore maintenance.
-  Bundled browser apps retain their shared-origin trust boundary.
-- Manual coordinated snapshots for managed installations: stop all project
-  containers, verify one complete eight-source set, then restore only the
-  previously running containers. Reject changed sources and overlapping writers;
-  keep interrupted recovery explicit. Configuration remains a separate backup.
-- Explicit bundled-app catalog/install/enable flow in Home Applications, with
-  administrator authorization, dependency checks, disabled initial registrations
-  and persistent uninstall/reinstall. Adopt existing registrations unchanged;
-  startup no longer recreates removed apps. Keep app data, IDs and history, and
-  revoke affected automation consent with atomic audits on uninstall. Registry
-  lifecycle does not download packages or restrict direct app routes.
-- Make same-PR removal/crossing-out of completed roadmap work a contributor and
-  agent requirement; separate completed remote diagnostics and backup exports
-  from remaining feature work and physical validation.
-- Manual verified backup exports to operator-mounted storage, with bundle
-  `export-backups`/`verify-backups` actions, an inventory, SHA-256 readback,
-  compressed-stream and SQLite/Cloud restore checks, and failure-safe publication.
-  Keep earlier exports, refuse nested storage and unsafe archive paths, and run
-  bundle transfer containers without networking or installation credentials.
-  No provider, schedule, encryption, configuration export or coordinated snapshot
-  is implied; physical off-machine storage and recovery still need validation.
-- Read-only server `diagnose` action on Windows/Linux/macOS: bounded A/AAAA
-  lookups, private/shared address warnings and local HTTPS certificate validation,
-  with DNS, router, IPv6 and CGNAT guidance. No credentials, public-IP discovery
-  service or configuration changes; outside reachability still requires testing.
-- Source Compose import from a fresh server bundle: verify container settings and
-  volume ownership, stop writers, retain accounts/session credentials and app data,
-  preserve original volumes, and start the copied HOME locally. Keep effective
-  service settings across later upgrades; never publish import metadata.
-- Managed-bundle upgrade action: stop and verify source writers, preserve identity/credentials/
-  access/storage in a byte-verified copy, resume interrupted transfers and refuse unsafe
-  layouts or downgrades. Keep the original offline for recovery; automatic rollback
-  remains separate work.
-- Standalone HomeVault client speed test using production Argon2id defaults,
-  synthetic inputs, separate first/steady timings, cancellation and local JSON
-  export without login, vault access or API calls. Included in server frontend
-  and Pages builds, with a Settings link and production-CSP browser checks.
-- Repeatable desktop measurement recording and a physical low-end-client test
-  protocol. Representative device measurements remain open;
-  the KDF runs on the client browser, not the storage server. Encryption defaults
-  and existing vaults are unchanged; independent review remains required.
 
 ## [1.7.0] — Installable HOME server · 2026-11-04
 

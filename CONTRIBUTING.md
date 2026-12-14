@@ -281,7 +281,7 @@ entry without the demo sign-in, IndexedDB adapter or backend calls.
 
 ## Versioning
 
-The current ecosystem release is **1.7.0**. The root `package.json` is the
+The current ecosystem release is **1.8.0**. The root `package.json` is the
 version authority; keep the root lockfile's version fields in sync. Workspace
 versions are package metadata and are not bumped together.
 

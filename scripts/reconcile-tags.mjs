@@ -76,9 +76,14 @@ function isAncestor(older, newer) {
 function runSelfTest() {
   const head = git(["rev-parse", "HEAD"]);
   if (!isAncestor(head, head)) fail("self-test: a commit must be an ancestor of itself");
-  // v0.8.1 is a known, preserved orphan; this exercises merge-base's
-  // expected exit status 1 without changing any ref.
-  if (isAncestor(ORPHAN.target, head)) fail("self-test: the archived v0.8.1 target unexpectedly became an ancestor of HEAD");
+  // A commit is never an ancestor of its own parent, so this exercises
+  // merge-base's expected exit status 1 with commits every full checkout has.
+  // It used the archived v0.8.1 commit before, which rewritten history no
+  // longer contains: Git then exits 128 and the check crashed instead.
+  let parent;
+  try { parent = git(["rev-parse", "--verify", "--quiet", "HEAD^"]); }
+  catch { fail("self-test: HEAD has no parent here; run it in a full clone (fetch-depth: 0), not on a root commit"); }
+  if (isAncestor(head, parent)) fail("self-test: HEAD unexpectedly became an ancestor of its own parent");
   console.log("Git ancestry checks passed (true and false cases).");
 }
 

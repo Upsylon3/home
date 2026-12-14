@@ -80,6 +80,10 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   validation from feature work. Setup, recovery and security requirements remain.
 
 ### Fixed
+- The Repository conventions check passes again. Its Git ancestry self-test
+  compared HEAD with the archived v0.8.1 commit, which the rewritten history no
+  longer contains, so Git stopped with an error and every pull request failed.
+  The self-test now checks that HEAD is not an ancestor of its own parent.
 - Each phone now has its own sign-in limit. HomeSync's sign-in proxy dropped the
   phone's address, so Core counted every Android sign-in and code check as the
   HomeSync service: 10 attempts in 15 minutes from any phone, successful ones

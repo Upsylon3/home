@@ -61,6 +61,10 @@ ecosystem (see root `package.json`), bumped on any meaningful release.
   security-review gates. Guest authentication remains unimplemented.
 
 ### Changed
+- HomeSync Android builds with Kotlin 2.5.0 (Compose compiler 2.5.0, KSP
+  2.3.15), the 2026.12.00 Compose BOM and Navigation Compose 2.10.2, up from
+  2.7.7. Only the APK build and JVM unit tests check this; navigation and back
+  behaviour on a real phone remain unverified.
 - Cloud account links now open HOME settings. Existing `/cloud/settings` and
   `/cloud/admin` bookmarks retain appearance/personal storage activity and the
   administrator storage audit, with links to HOME replacing duplicate account
